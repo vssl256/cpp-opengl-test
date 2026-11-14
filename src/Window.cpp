@@ -23,9 +23,11 @@ namespace Engine {
             return;
         }
 
+		platformDebug();
+
         createWindowHints();
 
-        window_ = glfwCreateWindow( width_, height_, title_, nullptr, nullptr );
+        window_ = glfwCreateWindow( width_, height_, title_.c_str(), nullptr, nullptr );
         if ( window_ == nullptr ) {
             std::cerr << "Failed to create GLFW window" << std::endl;
             return;
@@ -37,10 +39,33 @@ namespace Engine {
             return;
         }
 
+		glfwSwapInterval( 0 );
+
         glViewport( 0, 0, width_, height_ );
 
         glfwSetFramebufferSizeCallback( window_, framebuffer_size_callback_ );
     }
+
+	void Window::platformDebug() {
+		std::string platform{};
+		switch ( glfwGetPlatform() ) {
+			case GLFW_PLATFORM_WAYLAND: platform = "Wayland";
+										break;
+			case GLFW_PLATFORM_X11:		platform = "X11";
+										break;
+			case GLFW_PLATFORM_WIN32:	platform = "WIN32";
+										break;
+			case GLFW_PLATFORM_COCOA:	platform = "Cocoa";
+										break;
+			default:					platform = "Undefined platform";
+		}
+		std::cout << platform << '\n';
+	}
+
+	void Window::rename( int title ) {
+		std::string newTitle = title_ + ' ' + std::to_string( title );
+		glfwSetWindowTitle( window_, newTitle.c_str() );
+	}
 
     bool Window::shouldClose() const {
         return glfwWindowShouldClose( window_ );
@@ -69,7 +94,7 @@ namespace Engine {
     }
 
     void Window::clear() {
-        glClearColor( 0.1882f, 0.0392f, 0.1412f, 1.0f );
+        glClearColor( 0.1882f, 0.0392f, 0.1412f, 0.5f );
         glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     }
 
@@ -77,5 +102,7 @@ namespace Engine {
         glfwWindowHint( GLFW_CONTEXT_VERSION_MAJOR, 3 );
         glfwWindowHint( GLFW_CONTEXT_VERSION_MINOR, 3 );
         glfwWindowHint( GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE );
+		//glfwWindowHint( GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE );
+		glfwWindowHintString( GLFW_WAYLAND_APP_ID, "opengltest" );
     }
 }

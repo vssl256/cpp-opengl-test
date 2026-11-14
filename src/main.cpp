@@ -1,27 +1,38 @@
 #include <iostream>
-#include <ostream>
 
 #include "Window.h"
 #include "Shader.h"
+#include "Quad.h"
 
 #include <GLFW/glfw3.h>
 
-#include "Utils/File.h"
-
-using namespace Utils;
-
+using namespace Engine;
 int main() {
     {
-        const Engine::Window window{ "C++ GLFW Window", 640, 480 };
-        const Engine::Shader shader{ "a" };
-
+        Window window{ "C++ GLFW Window", 640, 480 };
+        Shader shader{ "a" };
+		Quad quad{ -0.5f, -0.5f, 0.5f, 1.0f, 1.0f, &shader };
+		double currentTime = glfwGetTime();
+		double timeElapsed{};
+		int fps{};
         while ( !window.shouldClose() ) {
             window.processInput();
 
-            Engine::Window::clear();
+            Window::clear();
+
+            quad.draw();
 
             window.swapBuffers();
-            Engine::Window::pollEvents();
+            Window::pollEvents();
+			if ( timeElapsed > 1.0 ) {
+				fps = 1 / ( glfwGetTime() - currentTime );
+				window.rename( fps );
+				timeElapsed = 0;
+
+			}
+            shader.recompile();
+			timeElapsed += glfwGetTime() - currentTime;
+			currentTime = glfwGetTime();
         }
     }
 

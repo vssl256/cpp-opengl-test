@@ -3,16 +3,17 @@
 #include <string>
 #include <filesystem>
 
-namespace Utils {
-    enum class FileType;
-}
+namespace fs = std::filesystem;
 
 namespace Utils {
     class File {
-        std::filesystem::path path_;
+        fs::path path_;
+		fs::file_time_type lastModified_;
     public:
-        File( std::filesystem::path path, const char *name );
+		File() = default;
+        File( fs::path path, const char *name );
 
-        [[nodiscard]] std::string read() const;
+        std::string read() const;
+		bool isModified();
     };
 }
