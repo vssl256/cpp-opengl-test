@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <ostream>
+#include <vector>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -23,9 +24,9 @@ namespace Engine {
             return;
         }
 
-		platformDebug();
+		platformDebug_();
 
-        createWindowHints();
+        createWindowHints_();
 
         window_ = glfwCreateWindow( width_, height_, title_.c_str(), nullptr, nullptr );
         if ( window_ == nullptr ) {
@@ -33,20 +34,30 @@ namespace Engine {
             return;
         }
         glfwMakeContextCurrent( window_ );
+		glfwSetWindowUserPointer( window_, this );
 
         if ( !gladLoadGLLoader( reinterpret_cast<GLADloadproc>( glfwGetProcAddress ) ) ) {
             std::cerr << "Failed to initialize GLAD" << std::endl;
             return;
         }
 
-		glfwSwapInterval( 0 );
+		glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+		glLineWidth( 1.0f );
+		glPointSize( 5.0f );
+
+		glfwSwapInterval( swapInterval_ );
 
         glViewport( 0, 0, width_, height_ );
 
+		keys = std::vector< bool >( GLFW_KEY_LAST - 1 );
+
+		initMonitor_();
+
         glfwSetFramebufferSizeCallback( window_, framebuffer_size_callback_ );
+		glfwSetKeyCallback( window_, key_callback_ );
     }
 
-	void Window::platformDebug() {
+	void Window::platformDebug_() {
 		std::string platform{};
 		switch ( glfwGetPlatform() ) {
 			case GLFW_PLATFORM_WAYLAND: platform = "Wayland";
@@ -79,11 +90,52 @@ namespace Engine {
         glViewport( 0, 0, width, height );
     }
 
-    void Window::processInput() const {
-        if ( glfwGetKey( window_, GLFW_KEY_ESCAPE ) == GLFW_PRESS ) {
-            glfwSetWindowShouldClose( window_, GLFW_TRUE );
-        }
-    }
+	void Window::key_callback_( GLFWwindow* window, int key, int scancode, int action, int mods ) {
+		auto* self = static_cast< Window* >( glfwGetWindowUserPointer( window ) );
+		if ( key >= 0 && key <= GLFW_KEY_LAST ) {
+			self->keys[ key ] = action != GLFW_RELEASE;
+		}
+		if ( action == GLFW_PRESS ) {
+			if ( self->isKeyPressed( GLFW_KEY_ESCAPE ) )	glfwSetWindowShouldClose( window, GLFW_TRUE );
+			if ( self->isKeyPressed( GLFW_KEY_V ) )			self->toggleVsync_();
+			if ( self->isKeyPressed( GLFW_KEY_F ) )			self->toggleFullscreen_();
+			if ( self->isKeyPressed( GLFW_KEY_P ) )			self->togglePolygonMode_();
+		}
+	}
+
+	bool Window::isKeyPressed( int key ) {
+		if ( !keys[ key ] ) return false;
+		
+		keys[ key ] = false;
+		return true;
+	}
+
+	void Window::togglePolygonMode_() {
+		glGetIntegerv( GL_POLYGON_MODE, polygonMode_ );
+		switch ( polygonMode_[ 1 ] ) {
+			case GL_LINE:
+				glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+				break;
+			case GL_FILL:
+				glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
+				break;
+		}
+	}
+
+	void Window::toggleFullscreen_() {
+		if ( !isFullscreen_ ) {
+			glfwSetWindowMonitor( window_, monitor_, 0, 0, mode_->width, mode_->height, mode_->refreshRate );
+		}
+		else {
+			glfwSetWindowMonitor( window_, nullptr, 0, 0, width_, height_, mode_->refreshRate );
+		}
+		isFullscreen_ = !isFullscreen_;
+	}
+
+	void Window::toggleVsync_() {
+		swapInterval_ = !swapInterval_;
+		glfwSwapInterval( swapInterval_ );
+	}
 
     void Window::swapBuffers() const {
         glfwSwapBuffers( window_ );
@@ -98,7 +150,12 @@ namespace Engine {
         glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     }
 
-    void Window::createWindowHints() {
+	void Window::initMonitor_() {
+		monitor_ = glfwGetPrimaryMonitor();
+		mode_ = glfwGetVideoMode( monitor_ );
+	}
+
+    void Window::createWindowHints_() {
         glfwWindowHint( GLFW_CONTEXT_VERSION_MAJOR, 3 );
         glfwWindowHint( GLFW_CONTEXT_VERSION_MINOR, 3 );
         glfwWindowHint( GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE );

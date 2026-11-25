@@ -30,6 +30,14 @@ namespace Engine {
         return 0;
     }
 
+	void Shader::setUniform1i( const char* name, int value ) {
+		glUniform1i( glGetUniformLocation( shaderProgram, name ), value );
+	}
+
+	void Shader::setUniform1f( const char* name, float value ) {
+		glUniform1f( glGetUniformLocation( shaderProgram, name ), value );
+	}
+
 	void Shader::recompile() {
 		if ( !vsFile.isModified() && !fsFile.isModified() )	return;
 	  	std::cout << "\nRecompiling...\n";

@@ -3,6 +3,7 @@
 #include <glm/vec2.hpp>
 
 #include "Shader.h"
+#include "Texture.h"
 #include <glm/ext/vector_float3.hpp>
 
 namespace Engine {
@@ -13,8 +14,9 @@ namespace Engine {
 	    unsigned int EBO_;
 	    void init();
 	public:
-		Shader* shader_;
-		explicit Quad( float x, float y, float z, float width, float height, Shader* shader );
+		Shader* shader;
+		Texture* texture;
+		explicit Quad( float x, float y, float z, float width, float height, Shader* shader, Texture* texture );
 	    void draw() const;
 	};
 }

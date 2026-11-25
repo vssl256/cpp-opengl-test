@@ -9,6 +9,7 @@ namespace Engine {
 		Utils::File fsFile;
         unsigned int vertexShader_{};
         unsigned int fragmentShader_{};
+		int timeLocation_{};
         int init();
         int link();
         void deleteShaders() const;
@@ -21,6 +22,8 @@ namespace Engine {
 		Shader() = default;
         explicit Shader( const std::string& name );
 		void recompile();
+		void setUniform1f( const char* name, float value );
+		void setUniform1i( const char* name, int value );
 
         ~Shader();
         //Shader( const Shader& ) = delete;
