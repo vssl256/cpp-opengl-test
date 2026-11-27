@@ -6,17 +6,12 @@
 
 #include <vector>
 
-#include <glm/ext/vector_float3.hpp>
-#include <glm/ext/vector_float2.hpp>
-#include <glm/ext/vector_uint3.hpp>
+#include <glm/glm.hpp>
 
-using glm::vec3;
-using glm::vec2;
-using glm::uvec3;
+using namespace glm;
 namespace Engine {
 	class Mesh {
 		std::vector<Triangle> triangles_;
-		Shader* shader_;
 		Texture* texture_;
 		std::vector<unsigned int> indices_;
 		std::vector<float> vertexData_;
@@ -26,13 +21,9 @@ namespace Engine {
 		unsigned int EBO_;
 		void init_();
 		void initVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs );
-		void initIndices_();
-		void initVertices_();
-		void initTriangles_();
-		bool contains_( std::vector<uvec3> arr, uvec3 v );
-		int getIndex_( std::vector<uvec3> arr, uvec3 v );
+		unsigned int getIndex_( std::vector<uvec3> arr, uvec3 v );
 	public:
-		Mesh( std::vector<Triangle> triangles, Shader* shader, Texture* texture );
+		Shader* shader;
 		Mesh( std::vector<vec3> vertices, std::vector<vec2> uvs, std::vector<uvec3> faces, Shader* shader, Texture* texture );
 		void draw() const;
 	};

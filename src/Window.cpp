@@ -7,18 +7,21 @@
 #include <GLFW/glfw3.h>
 
 namespace Engine {
-    Window::Window( const char* title, const int width, const int height )
-        : title_( title ), width_( width ), height_( height ) {
+    Window::Window( const char* title, const int width, const int height ) :
+	title_( title ), width_( width ), height_( height )
+	{
         init_();
     }
 
-    Window::~Window() {
+    Window::~Window()
+	{
         if ( window_ != nullptr ) {
             glfwDestroyWindow( window_ );
         }
     }
 
-    void Window::init_() {
+    void Window::init_()
+	{
         if ( !glfwInit() ) {
             std::cerr << "Failed to initialize GLFW" << std::endl;
             return;
@@ -42,6 +45,7 @@ namespace Engine {
         }
 
 		glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+		glEnable( GL_DEPTH_TEST );
 		glLineWidth( 1.0f );
 		glPointSize( 5.0f );
 
@@ -57,9 +61,11 @@ namespace Engine {
 		glfwSetKeyCallback( window_, key_callback_ );
     }
 
-	void Window::platformDebug_() {
+	void Window::platformDebug_()
+	{
 		std::string platform{};
-		switch ( glfwGetPlatform() ) {
+		switch ( glfwGetPlatform() )
+		{
 			case GLFW_PLATFORM_WAYLAND: platform = "Wayland";
 										break;
 			case GLFW_PLATFORM_X11:		platform = "X11";
@@ -73,24 +79,36 @@ namespace Engine {
 		std::cout << platform << '\n';
 	}
 
-	void Window::rename( int title ) {
+	void Window::rename( int title )
+	{
 		std::string newTitle = title_ + ' ' + std::to_string( title );
 		glfwSetWindowTitle( window_, newTitle.c_str() );
 	}
 
-    bool Window::shouldClose() const {
+	float Window::getAspectRatio() const {
+		return static_cast<float>( width_ ) / height_;
+	}
+
+    bool Window::shouldClose() const
+	{
         return glfwWindowShouldClose( window_ );
     }
 
-    GLFWwindow* Window::get() const {
+    GLFWwindow* Window::get() const
+	{
         return window_;
     }
 
-    void Window::framebuffer_size_callback_( GLFWwindow*, const int width, const int height ) {
+    void Window::framebuffer_size_callback_( GLFWwindow* window, const int width, const int height )
+	{
         glViewport( 0, 0, width, height );
+		auto* self = static_cast<Window*>( glfwGetWindowUserPointer( window ) );
+		self->width_ = width;
+		self->height_ = height;
     }
 
-	void Window::key_callback_( GLFWwindow* window, int key, int scancode, int action, int mods ) {
+	void Window::key_callback_( GLFWwindow* window, int key, int scancode, int action, int mods )
+	{
 		auto* self = static_cast< Window* >( glfwGetWindowUserPointer( window ) );
 		if ( key >= 0 && key <= GLFW_KEY_LAST ) {
 			self->keys[ key ] = action != GLFW_RELEASE;
@@ -103,16 +121,19 @@ namespace Engine {
 		}
 	}
 
-	bool Window::isKeyPressed( int key ) {
+	bool Window::isKeyPressed( int key )
+	{
 		if ( !keys[ key ] ) return false;
 		
 		keys[ key ] = false;
 		return true;
 	}
 
-	void Window::togglePolygonMode_() {
+	void Window::togglePolygonMode_()
+	{
 		glGetIntegerv( GL_POLYGON_MODE, polygonMode_ );
-		switch ( polygonMode_[ 1 ] ) {
+		switch ( polygonMode_[ 1 ] )
+		{
 			case GL_LINE:
 				glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 				break;
@@ -122,7 +143,8 @@ namespace Engine {
 		}
 	}
 
-	void Window::toggleFullscreen_() {
+	void Window::toggleFullscreen_()
+	{
 		if ( !isFullscreen_ ) {
 			glfwSetWindowMonitor( window_, monitor_, 0, 0, mode_->width, mode_->height, mode_->refreshRate );
 		}
@@ -132,30 +154,36 @@ namespace Engine {
 		isFullscreen_ = !isFullscreen_;
 	}
 
-	void Window::toggleVsync_() {
+	void Window::toggleVsync_()
+	{
 		swapInterval_ = !swapInterval_;
 		glfwSwapInterval( swapInterval_ );
 	}
 
-    void Window::swapBuffers() const {
+    void Window::swapBuffers() const
+	{
         glfwSwapBuffers( window_ );
     }
 
-    void Window::pollEvents() {
+    void Window::pollEvents()
+	{
         glfwPollEvents();
     }
 
-    void Window::clear() {
+    void Window::clear()
+	{
         glClearColor( 0.1882f, 0.0392f, 0.1412f, 0.5f );
         glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     }
 
-	void Window::initMonitor_() {
+	void Window::initMonitor_()
+	{
 		monitor_ = glfwGetPrimaryMonitor();
 		mode_ = glfwGetVideoMode( monitor_ );
 	}
 
-    void Window::createWindowHints_() {
+    void Window::createWindowHints_()
+	{
         glfwWindowHint( GLFW_CONTEXT_VERSION_MAJOR, 3 );
         glfwWindowHint( GLFW_CONTEXT_VERSION_MINOR, 3 );
         glfwWindowHint( GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE );

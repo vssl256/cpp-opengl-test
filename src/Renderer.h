@@ -1,0 +1,18 @@
+#pragma once
+
+#include "Object.h"
+#include "Camera.h"
+
+#include <vector>
+#include <glm/glm.hpp>
+
+using namespace glm;
+namespace Engine {
+	class Renderer {
+		std::vector<Object> objects_;
+		Camera* camera_;
+	public:
+		Renderer( Camera* camera, std::vector<Object> objects );
+		void render();
+	};
+}

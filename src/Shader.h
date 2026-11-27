@@ -2,6 +2,9 @@
 
 #include "Utils/File.h"
 
+#include <glm/glm.hpp>
+
+using namespace glm;
 namespace Engine {
     class Shader {
         const char* shaderPath_{ "assets/shaders/" };
@@ -22,8 +25,10 @@ namespace Engine {
 		Shader() = default;
         explicit Shader( const std::string& name );
 		void recompile();
-		void setUniform1f( const char* name, float value );
+		int getUniformLocation( const char* name );
+		void setUniform1f( int loc, float value );
 		void setUniform1i( const char* name, int value );
+		void setUniformMatrix4fv( int loc, mat4 value );
 
         ~Shader();
         //Shader( const Shader& ) = delete;

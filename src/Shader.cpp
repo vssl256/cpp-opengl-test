@@ -4,6 +4,10 @@
 #include <iostream>
 #include <ostream>
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 #include "glad/glad.h"
 
 namespace Engine {
@@ -30,12 +34,20 @@ namespace Engine {
         return 0;
     }
 
+	void Shader::setUniformMatrix4fv( int loc, mat4 value ) {
+		glUniformMatrix4fv( loc, 1, GL_FALSE, value_ptr( value ) );
+	}
+
 	void Shader::setUniform1i( const char* name, int value ) {
 		glUniform1i( glGetUniformLocation( shaderProgram, name ), value );
 	}
 
-	void Shader::setUniform1f( const char* name, float value ) {
-		glUniform1f( glGetUniformLocation( shaderProgram, name ), value );
+	void Shader::setUniform1f( int loc, float value ) {
+		glUniform1f( loc, value );
+	}
+
+	int Shader::getUniformLocation( const char* name ) {
+		return glGetUniformLocation( shaderProgram, name );
 	}
 
 	void Shader::recompile() {

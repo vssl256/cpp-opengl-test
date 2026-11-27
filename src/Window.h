@@ -16,7 +16,7 @@ namespace Engine {
         int width_;
         int height_;
 		std::vector< bool > keys;
-		bool swapInterval_{ 0 };
+		bool swapInterval_{ 1 };
 		bool isFullscreen_{ 0 };
 		int polygonMode_[ 2 ];
         void init_();
@@ -38,6 +38,7 @@ namespace Engine {
         static void pollEvents();
         static void clear();
 		void rename( int title );
+		float getAspectRatio() const;
 
         ~Window();
         Window( const Window& ) = delete;
