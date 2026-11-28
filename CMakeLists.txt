@@ -46,7 +46,6 @@ add_executable(CppOpenGLTest src/main.cpp
 		src/Camera.cpp
 		src/Camera.h
 		src/stb.cpp
-		#src/miniaudio.cpp
 )
 
 target_link_libraries(CppOpenGLTest PRIVATE

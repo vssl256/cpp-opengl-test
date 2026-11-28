@@ -2,6 +2,7 @@
 #include "Triangle.h"
 #include "Shader.h"
 #include "Texture.h"
+#include "Utils/File.h"
 
 #include <iostream>
 #include <vector>
@@ -12,26 +13,54 @@
 #include "glad/glad.h"
 
 namespace Engine {
-	Mesh::Mesh( std::vector<vec3> vertices, std::vector<vec2> uvs, std::vector<uvec3> faces, Shader* shader, Texture* texture ) :
+	Mesh::Mesh( std::vector<vec3> vertices, std::vector<vec2> uvs, std::vector<ivec3> faces, Shader* shader, Texture* texture ) :
 	faces_( std::move( faces ) ), shader( shader ), texture_( texture ) 
 	{
 		initVertexData_( std::move( vertices ), std::move( uvs ) );
 		init_();
 	}
 
-	unsigned int Mesh::getIndex_( std::vector<uvec3> arr, uvec3 v ) {
+	Mesh::Mesh( const std::string& name, Shader* shader, Texture* texture ) :
+   	shader( shader ), texture_( texture )
+	{
+		meshObj = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
+		ObjData objData = meshObj.parseObj();
+		faces_ = objData.faces;
+		initVertexData_( objData.vertices, objData.uvs );
+		init_();
+	}
+
+	void Mesh::reload() {
+		if ( !meshObj.isModified() ) return;
+		std::cout << "Reloading Mesh..." << std::endl;
+
+		ObjData objData = meshObj.parseObj();
+		faces_ = objData.faces;
+		reloadVertexData_( objData.vertices, objData.uvs );
+		init_();
+	}
+
+	unsigned int Mesh::getIndex_( std::vector<ivec3> arr, ivec3 v ) {
 		for ( int i = 0; i < arr.size(); i++ ) {
 			if ( arr[ i ] == v ) return i;
 		}
 		return -1;
 	}
+
+	void Mesh::reloadVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs ) {
+		vertexData_.clear();
+		indices_.clear();
+		initVertexData_( vertices, uvs );
+	}
 	
 	void Mesh::initVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs )
 	{
-		std::vector<uvec3> uniqueVertices;
+		std::vector<ivec3> uniqueVertices;
+		int i = 0;
 		for ( const auto& face : faces_ ) {
 			int index = getIndex_( uniqueVertices, face );
 			if ( index == -1 ) {
+				i++;
 				unsigned int vi = face.x - 1;
 				unsigned int ui = face.y - 1;
 				const vec3& v 	= vertices[ vi ];
@@ -47,12 +76,9 @@ namespace Engine {
 				indices_.push_back( index );
 			}
 		}
-		std::cout << "Indices: ";
-		for ( auto i : indices_ ) {
-			std::cout << i << ' ';
-		}
-		std::cout << "\nSize: " << indices_.size() << std::endl;
+		std::cout << "Size: " << indices_.size() << std::endl;
 		std::cout << "Vertices: " << vertexData_.size() / 5 << std::endl;
+		std::cout << i << std::endl;
 	}
 
     void Mesh::init_()

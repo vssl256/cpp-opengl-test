@@ -27,43 +27,14 @@ int main()
 
 		Texture texture{ "ab.png" };
         Shader shader{ "a" };
+		Mesh mesh1{ "gem", &shader, &texture };
 
 		int timeLoc = shader.getUniformLocation( "time" );
 		int transLoc = shader.getUniformLocation( "transform" );
 
-		std::vector<vec3> vertices;
-		vertices.insert( vertices.end(), {
-			vec3( 0.0f, -1.0f, 0.0f ),
-			vec3( -0.866025f, -0.5f, 0.0f ),
-			vec3( -0.866025f, 0.5f, 0.0f ),
-			vec3( 0.0f, 1.0f, 0.0f ),
-			vec3( 0.866025f, 0.5f, 0.0f ),
-			vec3( 0.866025f, -0.5f, 0.0f )
-		} );
-
-		std::vector<vec2> uvs;
-		uvs.insert( uvs.end(), {
-			vec2( 0.433013f, 1.0f ),
-			vec2( 0.0f, 0.25f ),
-			vec2( 0.866025f, 0.25f ),
-			vec2( 0.866025f, 0.75f ),
-			vec2( 0.0f, 0.75f ),
-			vec2( 0.433013f, 0.0f )
-		} );
-
-		std::vector<uvec3> faces;
-		faces.insert( faces.end(), {
-			uvec3( 3, 1, 1 ), uvec3( 5, 2, 1 ), uvec3( 1, 3, 1 ),
-			uvec3( 1, 3, 1 ), uvec3( 2, 4, 1 ), uvec3( 3, 1, 1 ),
-			uvec3( 3, 1, 1 ), uvec3( 4, 5, 1 ), uvec3( 5, 2, 1 ),
-			uvec3( 5, 2, 1 ), uvec3( 6, 6, 1 ), uvec3( 1, 3, 1 )
-		} );
-
 		std::vector<Object> objects;
-		Mesh mesh{ std::move( vertices ), std::move( uvs ), std::move( faces ), &shader, &texture };
-		Object object{ &mesh, vec3( 0.5f, 0.0f, 0.2f ), vec3( 1.0f ) };
-		Object object2{ &mesh, vec3( -0.5f, 0.0f, 0.0f ), vec3( 0.5f ) };
-		objects.insert( objects.end(), { object, object2 } );
+		Object object{ &mesh1, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
+		objects.insert( objects.end(), { object } );
 
 		Camera camera{};
 
@@ -90,6 +61,7 @@ int main()
 				timeElapsed = 0;
 			}
             shader.recompile();
+			mesh1.reload();
 			deltaTime = glfwGetTime() - currentTime;
 			timeElapsed += deltaTime;
 			currentTime = glfwGetTime();
