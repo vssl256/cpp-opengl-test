@@ -12,13 +12,16 @@ namespace Engine {
 	}
 
 	void Camera::init_() {
-		std::cout << front_.x << ' ' << front_.y << ' ' << front_.z << std::endl;
 		view_ = lookAt( position_, position_ + front_, up_ );
 		projection_ = perspective( radians( 45.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
 	}
 
 	void Camera::updateProjection( float aspectRatio ) {
 		projection_ = perspective( radians( 45.0f ), aspectRatio, 0.1f, 100.0f );
+	}
+
+	void Camera::updateOrtho( int width, int height ) {
+		ortho_ = ortho( 0.0f, ( float )width, ( float )height, 0.0f, -1.0f, 1.0f );
 	}
 
 	void Camera::move( vec3 to ) {
@@ -33,6 +36,8 @@ namespace Engine {
 
 	const mat4& Camera::getProjection() { return projection_; }
 
+	const mat4& Camera::getOrtho() { return ortho_; }
+
 	const mat4& Camera::getView() { return view_; }
 
 	const vec3& Camera::getPosition() { return position_; }
@@ -41,7 +46,5 @@ namespace Engine {
 
 	const vec3& Camera::getUp() { return up_; }
 
-	vec3 Camera::getRight() {
-		return cross( getFront(), getUp() );
-	}
+	vec3 Camera::getRight() { return cross( getFront(), getUp() ); }
 }

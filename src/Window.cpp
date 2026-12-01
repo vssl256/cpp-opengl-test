@@ -6,7 +6,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#define BG_COLOR 0.188f, 0.039f, 0.14f, 0.0f
+#define BG_COLOR 0.188f, 0.039f, 0.14f, 1.0f
 
 namespace Engine {
     Window::Window( const char* title, const int width, const int height ) :
@@ -48,6 +48,7 @@ namespace Engine {
 
 		glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 		glEnable( GL_DEPTH_TEST );
+		glEnable( GL_CULL_FACE );
 		glLineWidth( 0.1f );
 		glPointSize( 2.0f );
 
@@ -89,6 +90,14 @@ namespace Engine {
 
 	float Window::getAspectRatio() const {
 		return static_cast<float>( width_ ) / height_;
+	}
+
+	int Window::getWidth() const {
+		return width_;
+	}
+
+	int Window::getHeight() const {
+		return height_;
 	}
 
     bool Window::shouldClose() const
@@ -190,7 +199,7 @@ namespace Engine {
         glfwWindowHint( GLFW_CONTEXT_VERSION_MAJOR, 3 );
         glfwWindowHint( GLFW_CONTEXT_VERSION_MINOR, 3 );
         glfwWindowHint( GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE );
-		glfwWindowHint( GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE );
+		//glfwWindowHint( GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE );
 		glfwWindowHintString( GLFW_WAYLAND_APP_ID, "opengltest" );
     }
 }

@@ -13,6 +13,7 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 #define WIN_WIDTH 960
@@ -84,15 +85,12 @@ int main()
     {
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 		Utils::File file{ "assets/fonts/", "font2.json" };
-		file.parseFont();
+		FontData data{ file.parseFont() };
 
-		return 0;
-
-
-		Texture texture{ "real-penger.png" };
-		Texture texture2{ "2b.png" };
+		Texture texture{ "a.png" };
+		//Texture texture2{ "2b.png" };
         Shader shader{ "a" };
-		Mesh mesh1{ "real-penger", &shader, &texture };
+		Mesh mesh1{ "morbin", &shader, &texture };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 
 		int timeLoc = shader.getUniformLocation( "time" );
@@ -128,11 +126,16 @@ int main()
 		int fps{};
 
         while ( !window.shouldClose() ) {
-			processInputSchizo( &window, &camera, deltaTime );
+			processInput( &window, &camera, deltaTime );
 			camera.updateProjection( window.getAspectRatio() );
+			camera.updateOrtho( window.getWidth(), window.getHeight() );
             Window::clear();
 			
+			glEnable( GL_DEPTH_TEST );
+
 			renderer.render();
+
+			glDisable( GL_DEPTH_TEST );
 
             window.swapBuffers();
             Window::pollEvents();

@@ -17,8 +17,6 @@ namespace Utils {
     }
 
 	FontData File::parseFont() const {
-		double start = glfwGetTime();
-
 		Common common{};
 		std::vector<std::string> pages;
 		std::vector<Glyph> chars;
@@ -94,10 +92,6 @@ namespace Utils {
 			else if ( type == "\"chars\":" ) state = "chars";
 			else if ( type == "\"kernings\":" ) state = "kernings";
 		}
-
-		std::cout << chars.size() << ' ' << kernings.size() << ' ' << pages[ 0 ] << std::endl;
-
-		std::cout << ( glfwGetTime() - start ) * 1000 << " ms" << std::endl;
 
 		return FontData{ common, pages, chars, kernings };
 	}

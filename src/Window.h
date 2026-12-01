@@ -39,6 +39,8 @@ namespace Engine {
 		static void clear();
 		void rename( int title );
 		float getAspectRatio() const;
+		int getWidth() const;
+		int getHeight() const;
 
 		~Window();
 		Window( const Window& ) = delete;

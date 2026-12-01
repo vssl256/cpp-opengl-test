@@ -19,11 +19,11 @@ namespace Engine {
 		meshObj_ = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
 		double start = glfwGetTime();
 		ObjData objData = meshObj_.parseObj();
-		std::cerr << ( glfwGetTime() - start ) * 1000 << " ms (parsing)" << std::endl;
+		std::clog << ( glfwGetTime() - start ) * 1000 << " ms (parsing)" << std::endl;
 
 		start = glfwGetTime();
 		initVertexData_( objData );
-		std::cerr << ( glfwGetTime() - start ) * 1000 << " ms (loading)" << std::endl;
+		std::clog << ( glfwGetTime() - start ) * 1000 << " ms (loading)" << std::endl;
 		init_();
 	}
 
