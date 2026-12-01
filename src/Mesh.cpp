@@ -9,76 +9,66 @@
 #include <algorithm>
 #include <unordered_map>
 #include <glm/glm.hpp>
-
 #include "glad/glad.h"
+#include <GLFW/glfw3.h>
 
 namespace Engine {
-	Mesh::Mesh( std::vector<vec3> vertices, std::vector<vec2> uvs, std::vector<ivec3> faces, Shader* shader, Texture* texture ) :
-	faces_( std::move( faces ) ), shader( shader ), texture_( texture ) 
-	{
-		initVertexData_( std::move( vertices ), std::move( uvs ) );
-		init_();
-	}
-
 	Mesh::Mesh( const std::string& name, Shader* shader, Texture* texture ) :
    	shader( shader ), texture_( texture )
 	{
-		meshObj = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
-		ObjData objData = meshObj.parseObj();
-		faces_ = objData.faces;
-		initVertexData_( objData.vertices, objData.uvs );
+		meshObj_ = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
+		double start = glfwGetTime();
+		ObjData objData = meshObj_.parseObj();
+		std::cerr << ( glfwGetTime() - start ) * 1000 << " ms (parsing)" << std::endl;
+
+		start = glfwGetTime();
+		initVertexData_( objData );
+		std::cerr << ( glfwGetTime() - start ) * 1000 << " ms (loading)" << std::endl;
 		init_();
 	}
 
 	void Mesh::reload() {
-		if ( !meshObj.isModified() ) return;
+		if ( !meshObj_.isModified() ) return;
 		std::cout << "Reloading Mesh..." << std::endl;
 
-		ObjData objData = meshObj.parseObj();
-		faces_ = objData.faces;
-		reloadVertexData_( objData.vertices, objData.uvs );
+		ObjData objData = meshObj_.parseObj();
+		reloadVertexData_( objData );
 		init_();
 	}
 
-	unsigned int Mesh::getIndex_( std::vector<ivec3> arr, ivec3 v ) {
-		for ( int i = 0; i < arr.size(); i++ ) {
-			if ( arr[ i ] == v ) return i;
-		}
-		return -1;
-	}
-
-	void Mesh::reloadVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs ) {
+	void Mesh::reloadVertexData_( const ObjData& obj )
+	{
 		vertexData_.clear();
 		indices_.clear();
-		initVertexData_( vertices, uvs );
+		initVertexData_( obj );
 	}
-	
-	void Mesh::initVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs )
+
+	void Mesh::initVertexData_( const ObjData& obj )
 	{
 		std::vector<ivec3> uniqueVertices;
-		int i = 0;
-		for ( const auto& face : faces_ ) {
-			int index = getIndex_( uniqueVertices, face );
-			if ( index == -1 ) {
-				i++;
+		std::map<ivec3, int, IVec3Comparator> uMap;
+
+		for ( const auto& face : obj.faces ) {
+			auto [ element, isUnique ] = uMap.try_emplace( face, uMap.size() );
+			if ( isUnique ) {
 				unsigned int vi = face.x - 1;
 				unsigned int ui = face.y - 1;
-				const vec3& v 	= vertices[ vi ];
-				const vec2& u 	= uvs[ ui ];
+				unsigned int ni = face.z - 1;
+				const vec3& v 	= obj.vertices[ vi ];
+				const vec2& u 	= obj.uvs[ ui ];
+				const vec3& n	= obj.normals[ ni ];
 				vertexData_.insert( vertexData_.end(), {
-						v.x, v.y, v.z,	u.s, -u.t
+					v.x, v.y, v.z,	u.s, -u.t,	n.x, n.y, n.z
 				} );
 
-				uniqueVertices.push_back( face );
-				indices_.push_back( uniqueVertices.size() - 1 );
+				indices_.push_back( uMap.size() - 1 );
 			}
 			else {
-				indices_.push_back( index );
+				indices_.push_back( element->second );
 			}
 		}
-		std::cout << "Size: " << indices_.size() << std::endl;
-		std::cout << "Vertices: " << vertexData_.size() / 5 << std::endl;
-		std::cout << i << std::endl;
+		std::cout << "Polygons: " << indices_.size() / 3 << std::endl;
+		std::cout << "Vertices: " << vertexData_.size() / 8 << std::endl;
 	}
 
     void Mesh::init_()
@@ -95,11 +85,14 @@ namespace Engine {
 	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
 	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices_.size() * sizeof( unsigned int ), indices_.data(), GL_STATIC_DRAW );
 
-	    glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof( float ), ( void* )( nullptr ) );
+	    glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void* )( nullptr ) );
 	    glEnableVertexAttribArray( 0 );
 
-		glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof( float ), ( void* )( 3 * sizeof( float ) ) );
+		glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void* )( 3 * sizeof( float ) ) );
 		glEnableVertexAttribArray( 1 );
+
+		glVertexAttribPointer( 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void*)( 5 * sizeof( float ) ) );
+		glEnableVertexAttribArray( 2 );
 	}
 
     void Mesh::draw() const
@@ -109,7 +102,7 @@ namespace Engine {
 		glBindTexture( GL_TEXTURE_2D, texture_->texture );
         glBindVertexArray( VAO_ );
 
-	    glDrawElements( GL_TRIANGLES, faces_.size(), GL_UNSIGNED_INT, nullptr );
+	    glDrawElements( GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, nullptr );
 		//glDrawArrays( GL_TRIANGLES, 0, vertexData_.size() / 5 );
 	}
 }

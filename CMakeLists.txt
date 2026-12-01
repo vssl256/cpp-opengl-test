@@ -9,6 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+find_package(OpenMP REQUIRED)
 
 add_library(glad STATIC
         third_party/glad/src/glad.c
@@ -52,4 +53,5 @@ target_link_libraries(CppOpenGLTest PRIVATE
         glad
         glfw
         glm::glm
+		OpenMP::OpenMP_CXX
 )

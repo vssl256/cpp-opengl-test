@@ -7,8 +7,9 @@
 #include "glad/glad.h"
 
 namespace Engine {
-	Texture::Texture( const std::string& name ) {
-		switch ( loadTexture_( std::string( texturePath_ + name ).data() ) ) {
+	Texture::Texture( const std::string& name ) { 
+		textureFile_ = Utils::File( texturePath_, ( name ).c_str() );
+		switch ( loadTexture_() ) {
 			case 0:
 				std::cout << "Texture " << name << " loading SUCCESS\n";
 				break;
@@ -18,13 +19,22 @@ namespace Engine {
 		}
 	}
 
-	int Texture::loadTexture_( const char* name ) {
+	void Texture::reload() {
+		if ( !textureFile_.isModified() ) return;
+		glDeleteTextures( 1, &texture );
+		loadTexture_();
+	}
+
+	int Texture::loadTexture_() {
 		int width{}, height{}, channels{};
-		unsigned char* data = stbi_load( std::string( name ).data(), &width, &height, &channels, STBI_rgb_alpha );
+		unsigned char* data = stbi_load( textureFile_.path_.string().data(), &width, &height, &channels, STBI_rgb_alpha );
 
 		if ( data == nullptr ) return 1;
 
-		if ( genTexture_( data, width, height ) == 0 ) return 0;
+		if ( genTexture_( data, width, height ) == 0 ) {
+			stbi_image_free( data );
+			return 0;
+		}
 
 		return -1;
 	}

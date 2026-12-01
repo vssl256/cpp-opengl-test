@@ -10,6 +10,15 @@
 #include <glm/glm.hpp>
 
 using namespace glm;
+
+struct IVec3Comparator {
+	bool operator()( const ivec3& a, const ivec3& b ) const {
+		if ( a.x != b.x ) return a.x < b.x;
+		if ( a.y != b.y ) return a.y < b.y;
+		return a.z < b.z;
+	}
+};
+
 namespace Engine {
 	class Mesh {
         const char* modelPath_{ "assets/models/" };
@@ -17,18 +26,15 @@ namespace Engine {
 		Texture* texture_;
 		std::vector<unsigned int> indices_;
 		std::vector<float> vertexData_;
-		std::vector<ivec3> faces_;
-		Utils::File meshObj;
+		Utils::File meshObj_;
 
 		unsigned int VAO_;
 		unsigned int EBO_;
+		void reloadVertexData_( const ObjData& obj );
+		void initVertexData_( const ObjData& obj );
 		void init_();
-		void reloadVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs );
-		void initVertexData_( std::vector<vec3> vertices, std::vector<vec2> uvs );
-		unsigned int getIndex_( std::vector<ivec3> arr, ivec3 v );
 	public:
 		Shader* shader;
-		Mesh( std::vector<vec3> vertices, std::vector<vec2> uvs, std::vector<ivec3> faces, Shader* shader, Texture* texture );
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
 		void draw() const;
 		void reload();

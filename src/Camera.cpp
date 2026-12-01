@@ -1,15 +1,19 @@
 #include "Camera.h"
 
+#include <iostream>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace Engine {
-	Camera::Camera() {
+	Camera::Camera( vec3 position ) :
+   	position_( position )
+	{
 		init_();
 	}
 
 	void Camera::init_() {
-		view_ = translate( view_, vec3( 0.0f, 0.0f, -3.0f ) );
+		std::cout << front_.x << ' ' << front_.y << ' ' << front_.z << std::endl;
+		view_ = lookAt( position_, position_ + front_, up_ );
 		projection_ = perspective( radians( 45.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
 	}
 
@@ -18,18 +22,26 @@ namespace Engine {
 	}
 
 	void Camera::move( vec3 to ) {
-		view_ = translate( view_, to );
+		//view_ = translate( view_, to );
+		position_ += to;
+		view_ = lookAt( position_, position_ + front_, up_ );
 	}
 
 	void Camera::rot( float angle, vec3 axis ) {
 		view_ = rotate( view_, radians( angle ), axis );
 	}
 
-	mat4 Camera::getProjection() {
-		return projection_;
-	}
+	const mat4& Camera::getProjection() { return projection_; }
 
-	mat4 Camera::getView() {
-		return view_;
+	const mat4& Camera::getView() { return view_; }
+
+	const vec3& Camera::getPosition() { return position_; }
+
+	const vec3& Camera::getFront() { return front_; }
+
+	const vec3& Camera::getUp() { return up_; }
+
+	vec3 Camera::getRight() {
+		return cross( getFront(), getUp() );
 	}
 }

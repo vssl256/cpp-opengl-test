@@ -6,6 +6,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#define BG_COLOR 0.188f, 0.039f, 0.14f, 0.0f
+
 namespace Engine {
     Window::Window( const char* title, const int width, const int height ) :
 	title_( title ), width_( width ), height_( height )
@@ -46,8 +48,8 @@ namespace Engine {
 
 		glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 		glEnable( GL_DEPTH_TEST );
-		glLineWidth( 1.0f );
-		glPointSize( 5.0f );
+		glLineWidth( 0.1f );
+		glPointSize( 2.0f );
 
 		glfwSwapInterval( swapInterval_ );
 
@@ -123,10 +125,7 @@ namespace Engine {
 
 	bool Window::isKeyPressed( int key )
 	{
-		if ( !keys[ key ] ) return false;
-		
-		keys[ key ] = false;
-		return true;
+		return keys[ key ];
 	}
 
 	void Window::togglePolygonMode_()
@@ -135,10 +134,13 @@ namespace Engine {
 		switch ( polygonMode_[ 1 ] )
 		{
 			case GL_LINE:
-				glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+				glPolygonMode( GL_FRONT_AND_BACK, GL_POINT );
 				break;
 			case GL_FILL:
 				glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
+				break;
+			case GL_POINT:
+				glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 				break;
 		}
 	}
@@ -172,7 +174,8 @@ namespace Engine {
 
     void Window::clear()
 	{
-        glClearColor( 0.1882f, 0.0392f, 0.1412f, 0.5f );
+        //glClearColor( 0.1882f, 0.0392f, 0.1412f, 0.5f );
+        glClearColor( BG_COLOR );
         glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
     }
 
@@ -187,7 +190,7 @@ namespace Engine {
         glfwWindowHint( GLFW_CONTEXT_VERSION_MAJOR, 3 );
         glfwWindowHint( GLFW_CONTEXT_VERSION_MINOR, 3 );
         glfwWindowHint( GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE );
-		//glfwWindowHint( GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE );
+		glfwWindowHint( GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE );
 		glfwWindowHintString( GLFW_WAYLAND_APP_ID, "opengltest" );
     }
 }

@@ -38,6 +38,10 @@ namespace Engine {
 		glUniformMatrix4fv( loc, 1, GL_FALSE, value_ptr( value ) );
 	}
 
+	void Shader::setUniform3fv( int loc, vec3 value ) {
+		glUniform3fv( loc, 1, value_ptr( value ) );
+	}
+
 	void Shader::setUniform1i( const char* name, int value ) {
 		glUniform1i( glGetUniformLocation( shaderProgram, name ), value );
 	}

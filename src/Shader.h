@@ -29,6 +29,7 @@ namespace Engine {
 		void setUniform1f( int loc, float value );
 		void setUniform1i( const char* name, int value );
 		void setUniformMatrix4fv( int loc, mat4 value );
+		void setUniform3fv( int loc, vec3 value );
 
         ~Shader();
         //Shader( const Shader& ) = delete;
