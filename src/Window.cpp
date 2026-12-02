@@ -7,7 +7,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#define BG_COLOR 0.0f, 0.502f, 0.502f, 1.0f //0.188f, 0.039f, 0.14f, 1.0f
+#define BG_COLOR 0.188f, 0.039f, 0.14f, 1.0f // 0.0f, 0.502f, 0.502f, 1.0f 
 
 namespace Engine {
     Window::Window( const char* title, const int width, const int height ) :
