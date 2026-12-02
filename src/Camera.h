@@ -11,11 +11,15 @@ namespace Engine {
 		vec3 up_{ 0.0f, 1.0f, 0.0f };
 		vec3 front_{ 0.0f, 0.0f, -1.0f };
 		vec3 position_;
+		float pitch_{};
+		float yaw_{};
+		float sensitivity{ 0.01f };
 		void init_();
 	public:
 		Camera( vec3 position );
 		void move( vec3 to );
-		void rot( float angle, vec3 axis );
+		void updateView( vec3 positionOffset );
+		void rotate( vec2 cursorOffset );
 		void updateProjection( float aspectRatio );
 		void updateOrtho( int width, int height );
 		const mat4& getProjection();

@@ -3,6 +3,7 @@
 #include <iostream>
 #include <ostream>
 #include <vector>
+#include <glm/glm.hpp>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -40,6 +41,8 @@ namespace Engine {
         }
         glfwMakeContextCurrent( window_ );
 		glfwSetWindowUserPointer( window_, this );
+		glfwSetInputMode( window_, GLFW_CURSOR, GLFW_CURSOR_DISABLED );
+		glfwSetInputMode( window_, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE );
 
         if ( !gladLoadGLLoader( reinterpret_cast<GLADloadproc>( glfwGetProcAddress ) ) ) {
             std::cerr << "Failed to initialize GLAD" << std::endl;
@@ -62,6 +65,7 @@ namespace Engine {
 
         glfwSetFramebufferSizeCallback( window_, framebuffer_size_callback_ );
 		glfwSetKeyCallback( window_, key_callback_ );
+		glfwSetCursorPosCallback( window_, mouse_callback_ );
     }
 
 	void Window::platformDebug_()
@@ -88,16 +92,26 @@ namespace Engine {
 		glfwSetWindowTitle( window_, newTitle.c_str() );
 	}
 
-	float Window::getAspectRatio() const {
+	float Window::getAspectRatio() const
+	{
 		return static_cast<float>( width_ ) / height_;
 	}
 
-	int Window::getWidth() const {
+	int Window::getWidth() const
+	{
 		return width_;
 	}
 
-	int Window::getHeight() const {
+	int Window::getHeight() const
+	{
 		return height_;
+	}
+
+	vec2 Window::getCursorOffset()
+	{
+		vec2 cursorOffset{ cursorOffset_ };
+		cursorOffset_ = vec2( 0.0f );
+		return cursorOffset;
 	}
 
     bool Window::shouldClose() const
@@ -125,16 +139,41 @@ namespace Engine {
 			self->keys[ key ] = action != GLFW_RELEASE;
 		}
 		if ( action == GLFW_PRESS ) {
-			if ( self->isKeyPressed( GLFW_KEY_ESCAPE ) )	glfwSetWindowShouldClose( window, GLFW_TRUE );
-			if ( self->isKeyPressed( GLFW_KEY_V ) )			self->toggleVsync_();
-			if ( self->isKeyPressed( GLFW_KEY_F ) )			self->toggleFullscreen_();
-			if ( self->isKeyPressed( GLFW_KEY_P ) )			self->togglePolygonMode_();
+			if ( self->isKeyPressed( GLFW_KEY_ESCAPE ) )		glfwSetWindowShouldClose( window, GLFW_TRUE );
+			else if ( self->isKeyPressed( GLFW_KEY_V ) )		self->toggleVsync_();
+			else if ( self->isKeyPressed( GLFW_KEY_F ) )		self->toggleFullscreen_();
+			else if ( self->isKeyPressed( GLFW_KEY_P ) )		self->togglePolygonMode_();
+			else if ( self->isKeyPressed( GLFW_KEY_LEFT_ALT ) )	self->toggleCursor_();
 		}
+	}
+
+	void Window::mouse_callback_( GLFWwindow* window, double xpos, double ypos )
+	{
+		auto* self = static_cast<Window*>( glfwGetWindowUserPointer( window ) );
+		if ( glfwGetInputMode( self->window_, GLFW_CURSOR ) == GLFW_CURSOR_NORMAL ) return;
+		self->cursorOffset_.x = xpos - self->cursorPos_.x;
+		self->cursorOffset_.y = self->cursorPos_.y - ypos;
+		self->cursorPos_ = vec2( xpos, ypos );
+		std::cout << self->cursorOffset_.x << ' ' << self->cursorOffset_.y << std::endl;
 	}
 
 	bool Window::isKeyPressed( int key )
 	{
 		return keys[ key ];
+	}
+
+	void Window::toggleCursor_()
+	{
+		switch ( glfwGetInputMode( window_, GLFW_CURSOR ) )
+		{
+			case GLFW_CURSOR_NORMAL:
+				glfwSetInputMode( window_, GLFW_CURSOR, GLFW_CURSOR_DISABLED );
+				glfwSetInputMode( window_, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE );
+				break;
+			case GLFW_CURSOR_DISABLED:
+				glfwSetInputMode( window_, GLFW_CURSOR, GLFW_CURSOR_NORMAL );
+				break;
+		}
 	}
 
 	void Window::togglePolygonMode_()

@@ -24,7 +24,7 @@
 using namespace Engine;
 using namespace glm;
 
-void processInput( Window* win, Camera* cam, double& dt ) {
+vec3 processInput( Window* win, Camera* cam, double& dt ) {
 	const float camSpeed = CAM_SPEED * dt;
 	vec3 direction( 0.0f );
 
@@ -46,38 +46,9 @@ void processInput( Window* win, Camera* cam, double& dt ) {
 	if ( win->isKeyPressed( GLFW_KEY_LEFT_SHIFT ) )
 		direction -= cam->getUp();
 
-	if ( length( direction ) == 0 ) return;
+	if ( length( direction ) == 0 ) return vec3( 0.0f );
 	direction = normalize( direction );
-	cam->move( direction * camSpeed );
-}
-
-void processInputSchizo( Window* win, Camera* cam, double& dt ) {
-	vec3 direction( 0.0f );
-
-	float z{
-		( float )win->isKeyPressed( GLFW_KEY_W ) -
-		( float )win->isKeyPressed( GLFW_KEY_S )
-	};
-	float x{
-		( float )win->isKeyPressed( GLFW_KEY_D ) -
-		( float )win->isKeyPressed( GLFW_KEY_A )
-	};
-	float y{
-		( float )win->isKeyPressed( GLFW_KEY_SPACE ) -
-		( float )win->isKeyPressed( GLFW_KEY_LEFT_SHIFT )
-	};
-
-	vec3 front{ cam->getFront() };
-	vec3 right{ cam->getRight() };
-	vec3 up{ cam->getUp() };
-
-	direction +=	front 	* z +
-					right 	* x +
-					up		* y;
-
-	if ( length( direction ) < 0.0001 ) return;
-	direction = normalize( direction );
-	cam->move( direction * CAM_SPEED * ( float )dt );
+	return direction * camSpeed;
 }
 
 int main() 
@@ -87,10 +58,11 @@ int main()
 		Utils::File file{ "assets/fonts/", "font2.json" };
 		FontData data{ file.parseFont() };
 
-		Texture texture{ "a.png" };
-		//Texture texture2{ "2b.png" };
+		Texture texture{ "real-penger.png" };
+		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Mesh mesh1{ "morbin", &shader, &texture };
+		Mesh mesh1{ "penger", &shader, &texture };
+		Mesh mesh2{ "platform", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 
 		int timeLoc = shader.getUniformLocation( "time" );
@@ -98,6 +70,7 @@ int main()
 
 		std::vector<Object> objects;
 		Object object{ &mesh1, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
+		Object object2{ &mesh2, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
 
 		//int size = 10;
 		//for ( int x = -size; x <= size; x++ ) {
@@ -114,7 +87,7 @@ int main()
 		//objects.push_back( object );
 		std::cout << objects.size() << std::endl;
 
-		objects.insert( objects.end(), { object } );
+		objects.insert( objects.end(), { object, object2 } );
 
 		Camera camera{ vec3( 0.0f, 0.0f, 3.0f ) };
 
@@ -126,7 +99,8 @@ int main()
 		int fps{};
 
         while ( !window.shouldClose() ) {
-			processInput( &window, &camera, deltaTime );
+			camera.rotate( window.getCursorOffset() * ( float ) deltaTime );
+			camera.updateView( processInput( &window, &camera, deltaTime ) );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
             Window::clear();
@@ -147,6 +121,7 @@ int main()
 			texture.reload();
 			shader.recompile();
 			mesh1.reload();
+			mesh2.reload();
 			deltaTime = glfwGetTime() - currentTime;
 			timeElapsed += deltaTime;
 			currentTime = glfwGetTime();

@@ -1,8 +1,11 @@
 #include "Camera.h"
 
 #include <iostream>
+#include <algorithm>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+
+#define SENSITIVITY 65.0f
 
 namespace Engine {
 	Camera::Camera( vec3 position ) :
@@ -13,11 +16,11 @@ namespace Engine {
 
 	void Camera::init_() {
 		view_ = lookAt( position_, position_ + front_, up_ );
-		projection_ = perspective( radians( 45.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
+		projection_ = perspective( radians( 70.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
 	}
 
 	void Camera::updateProjection( float aspectRatio ) {
-		projection_ = perspective( radians( 45.0f ), aspectRatio, 0.1f, 100.0f );
+		projection_ = perspective( radians( 70.0f ), aspectRatio, 0.1f, 100.0f );
 	}
 
 	void Camera::updateOrtho( int width, int height ) {
@@ -30,8 +33,23 @@ namespace Engine {
 		view_ = lookAt( position_, position_ + front_, up_ );
 	}
 
-	void Camera::rot( float angle, vec3 axis ) {
-		view_ = rotate( view_, radians( angle ), axis );
+	void Camera::updateView( vec3 positionOffset ) {
+		position_ += positionOffset;
+		view_ = lookAt( position_, position_ + front_, up_ );
+	}
+
+	void Camera::rotate( vec2 cursorOffset ) {
+		cursorOffset *= SENSITIVITY;
+		yaw_ 	+= cursorOffset.x;
+		pitch_ 	+= cursorOffset.y;
+		
+		pitch_ = std::clamp( pitch_, -89.0f, 89.0f );
+
+		vec3 direction{};
+		direction.x = cos( radians( yaw_ ) ) * cos( radians( pitch_ ) );
+		direction.y = sin( radians( pitch_ ) );
+		direction.z = sin( radians( yaw_ ) ) * cos( radians( pitch_ ) );
+		front_		= normalize( direction );
 	}
 
 	const mat4& Camera::getProjection() { return projection_; }
