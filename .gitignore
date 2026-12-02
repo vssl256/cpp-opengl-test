@@ -1,3 +1,10 @@
 /build/
+/.cache/
 /cmake-build-*/
 /.idea/
+/assets/models/input*
+/assets/models/*mtl
+/compile_commands.json
+/libglad.a
+/CMakeCache.txt
+/cmake_install.cmake

@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/vessel/CLionProjects/cpp-opengl-test/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -1,0 +1,4 @@
+-std=c++23
+-I./include
+-I./third_party/glad/include
+-I./usr/local/include

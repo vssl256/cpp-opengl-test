@@ -1,0 +1,4 @@
+/home/vessel/CLionProjects/cpp-opengl-test/CMakeFiles/glad.dir
+/home/vessel/CLionProjects/cpp-opengl-test/CMakeFiles/CppOpenGLTest.dir
+/home/vessel/CLionProjects/cpp-opengl-test/CMakeFiles/edit_cache.dir
+/home/vessel/CLionProjects/cpp-opengl-test/CMakeFiles/rebuild_cache.dir

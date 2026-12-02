@@ -7,7 +7,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#define BG_COLOR 0.188f, 0.039f, 0.14f, 1.0f
+#define BG_COLOR 0.0f, 0.502f, 0.502f, 1.0f //0.188f, 0.039f, 0.14f, 1.0f
 
 namespace Engine {
     Window::Window( const char* title, const int width, const int height ) :
@@ -151,10 +151,9 @@ namespace Engine {
 	{
 		auto* self = static_cast<Window*>( glfwGetWindowUserPointer( window ) );
 		if ( glfwGetInputMode( self->window_, GLFW_CURSOR ) == GLFW_CURSOR_NORMAL ) return;
-		self->cursorOffset_.x = xpos - self->cursorPos_.x;
-		self->cursorOffset_.y = self->cursorPos_.y - ypos;
+		self->cursorOffset_.x += xpos - self->cursorPos_.x;
+		self->cursorOffset_.y += self->cursorPos_.y - ypos;
 		self->cursorPos_ = vec2( xpos, ypos );
-		std::cout << self->cursorOffset_.x << ' ' << self->cursorOffset_.y << std::endl;
 	}
 
 	bool Window::isKeyPressed( int key )

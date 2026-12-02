@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#define SENSITIVITY 65.0f
+#define SENSITIVITY 0.25f
 
 namespace Engine {
 	Camera::Camera( vec3 position ) :

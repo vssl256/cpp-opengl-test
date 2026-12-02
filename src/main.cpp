@@ -39,6 +39,8 @@ vec3 processInput( Window* win, Camera* cam, double& dt ) {
 
 	if ( win->isKeyPressed( GLFW_KEY_D ) )
 		direction += cam->getRight();
+
+	direction.y = 0.0f;
 	
 	if ( win->isKeyPressed( GLFW_KEY_SPACE ) )
 		direction += cam->getUp();
@@ -99,7 +101,7 @@ int main()
 		int fps{};
 
         while ( !window.shouldClose() ) {
-			camera.rotate( window.getCursorOffset() * ( float ) deltaTime );
+			camera.rotate( window.getCursorOffset() );
 			camera.updateView( processInput( &window, &camera, deltaTime ) );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
