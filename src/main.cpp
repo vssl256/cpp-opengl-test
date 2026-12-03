@@ -117,6 +117,7 @@ int main()
             Window::pollEvents();
 			if ( timeElapsed > 1.0 ) {
 				fps = 1 / ( glfwGetTime() - currentTime );
+				std::cout << fps << std::endl;
 				window.rename( fps );
 				timeElapsed = 0;
 			}

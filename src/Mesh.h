@@ -39,4 +39,10 @@ namespace Engine {
 		void draw() const;
 		void reload();
 	};
+
+	class TextMesh : public Mesh {
+		
+	public:
+		TextMesh();
+	};
 }
