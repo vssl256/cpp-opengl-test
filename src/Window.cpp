@@ -178,7 +178,7 @@ namespace Engine {
 	void Window::togglePolygonMode_()
 	{
 		glGetIntegerv( GL_POLYGON_MODE, polygonMode_ );
-		switch ( polygonMode_[ 1 ] )
+		switch ( polygonMode_[ 0 ] )
 		{
 			case GL_LINE:
 				glPolygonMode( GL_FRONT_AND_BACK, GL_POINT );
