@@ -13,7 +13,8 @@
 namespace Utils {
     File::File( fs::path path, const char *name ) : path_( std::move( path ) ) {
         path_ += name;
-		lastModified_ = fs::last_write_time( path_ );
+		std::error_code err{};
+		lastModified_ = fs::last_write_time( path_, err );
     }
 
 	FontData File::parseFont() const {
@@ -158,8 +159,9 @@ namespace Utils {
     }
 
 	bool File::isModified() {
-		bool isModified = fs::last_write_time( path_.c_str() ) != lastModified_;
-		lastModified_ = fs::last_write_time( path_.c_str() );
+		std::error_code err{};
+		bool isModified = fs::last_write_time( path_.c_str(), err ) != lastModified_;
+		lastModified_ = fs::last_write_time( path_.c_str(), err );
 		return isModified;
 	}
 }

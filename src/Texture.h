@@ -9,6 +9,7 @@ namespace Engine {
         const char* texturePath_{ "assets/textures/" };
 		Utils::File textureFile_;
 		int loadTexture_();
+		void genMissingTexture_();
 		int genTexture_( unsigned char* data, int width, int height );
     public:
         Texture() = default;

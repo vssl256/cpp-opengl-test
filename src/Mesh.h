@@ -24,7 +24,7 @@ namespace Engine {
         const char* modelPath_{ "assets/models/" };
 		Texture* texture_;
 		std::size_t indicesSize_{};
-		Utils::File meshObj_;
+		Utils::File objFile_;
 
 		unsigned int VAO_;
 		unsigned int EBO_;

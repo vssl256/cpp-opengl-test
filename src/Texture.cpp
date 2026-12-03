@@ -7,7 +7,8 @@
 #include "glad/glad.h"
 
 namespace Engine {
-	Texture::Texture( const std::string& name ) { 
+	Texture::Texture( const std::string& name )
+	{ 
 		textureFile_ = Utils::File( texturePath_, ( name ).c_str() );
 		switch ( loadTexture_() ) {
 			case 0:
@@ -19,17 +20,22 @@ namespace Engine {
 		}
 	}
 
-	void Texture::reload() {
+	void Texture::reload()
+	{
 		if ( !textureFile_.isModified() ) return;
 		glDeleteTextures( 1, &texture );
 		loadTexture_();
 	}
 
-	int Texture::loadTexture_() {
+	int Texture::loadTexture_()
+	{
 		int width{}, height{}, channels{};
 		unsigned char* data = stbi_load( textureFile_.path_.string().data(), &width, &height, &channels, STBI_rgb_alpha );
 
-		if ( data == nullptr ) return 1;
+		if ( data == nullptr ) {
+			genMissingTexture_();
+			return 1;
+		}
 
 		if ( genTexture_( data, width, height ) == 0 ) {
 			stbi_image_free( data );
@@ -39,7 +45,8 @@ namespace Engine {
 		return -1;
 	}
 
-	int Texture::genTexture_( unsigned char* data, int width, int height ) {
+	int Texture::genTexture_( unsigned char* data, int width, int height )
+	{
 		glGenTextures( 1, &texture );
 		glBindTexture( GL_TEXTURE_2D, texture );
 
@@ -69,5 +76,33 @@ namespace Engine {
 		glGenerateMipmap( GL_TEXTURE_2D );
 
 		return 0;
+	}
+
+	void Texture::genMissingTexture_()
+	{
+		int size = 4;
+		int cellSize = 1;
+
+		unsigned char data[ size * size * 4 ];
+		
+		for ( int y = 0; y < size; y++ ) {
+			for ( int x = 0; x < size; x++ ) {
+				int step = ( y * size + x ) * 4;
+				if ( ( x / cellSize + y / cellSize ) % 2 == 0 ) {
+					data[ step + 0 ] = 255;
+					data[ step + 1 ] = 0;
+					data[ step + 2 ] = 255;
+					data[ step + 3 ] = 0;
+				}
+				else {
+					data[ step + 0 ] = 0; 
+					data[ step + 1 ] = 0;
+					data[ step + 2 ] = 0;
+					data[ step + 3 ] = 0;
+				}
+			}
+		}
+
+		genTexture_( data, size, size );
 	}
 }

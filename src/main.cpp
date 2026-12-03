@@ -6,7 +6,7 @@
 #include "Object.h"
 #include "Renderer.h"
 #include "Camera.h"
-#include "Utils/File.h"
+#include "Font.h"
 
 #include <iostream>
 #include <cmath>
@@ -57,8 +57,8 @@ int main()
 {
     {
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
-		Utils::File file{ "assets/fonts/", "font2.json" };
-		FontData data{ file.parseFont() };
+
+		//Font font{ "font2" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
@@ -73,21 +73,6 @@ int main()
 		std::vector<Object> objects;
 		Object object{ &mesh1, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
 		Object object2{ &mesh2, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
-
-		//int size = 10;
-		//for ( int x = -size; x <= size; x++ ) {
-		//	for ( int y = -size; y <= size; y++ ) {
-		//		for ( int z = -size; z <= size; z++ ) {
-		//			vec3 point = vec3( x, y, z );
-		//			float dist = distance( point, vec3( 0 ) );
-		//			if ( dist >= 10.0f || dist <= 9.0f ) continue;
-		//			Object ob{ &mesh1, vec3( x*0.1f, y*0.1f, z*0.1f ), vec3( 0.03f ) };
-		//			objects.push_back( ob );
-		//		}
-		//	}
-		//}
-		//objects.push_back( object );
-		std::cout << objects.size() << std::endl;
 
 		objects.insert( objects.end(), { object, object2 } );
 
@@ -120,7 +105,6 @@ int main()
 				window.rename( fps );
 				timeElapsed = 0;
 			}
-			texture.reload();
 			shader.recompile();
 			mesh1.reload();
 			mesh2.reload();

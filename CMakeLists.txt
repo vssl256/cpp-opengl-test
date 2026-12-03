@@ -46,6 +46,8 @@ add_executable(CppOpenGLTest src/main.cpp
 		src/Renderer.h
 		src/Camera.cpp
 		src/Camera.h
+		src/Font.cpp
+		src/Font.h
 		src/stb.cpp
 )
 

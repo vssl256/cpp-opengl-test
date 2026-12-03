@@ -16,14 +16,10 @@ namespace Engine {
 	Mesh::Mesh( const std::string& name, Shader* shader, Texture* texture ) :
    	shader( shader ), texture_( texture )
 	{
-		meshObj_ = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
-		double start = glfwGetTime();
-		ObjData objData = meshObj_.parseObj();
-		std::clog << ( glfwGetTime() - start ) * 1000 << " ms (parsing)" << std::endl;
+		objFile_ = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
+		ObjData objData = objFile_.parseObj();
 
-		start = glfwGetTime();
 		initVertexData_( objData );
-		std::clog << ( glfwGetTime() - start ) * 1000 << " ms (loading)" << std::endl;
 	}
 
 	Mesh Mesh::textMesh( const std::string& name )
@@ -33,10 +29,11 @@ namespace Engine {
 
 	void Mesh::reload()
 	{
-		if ( !meshObj_.isModified() ) return;
+		texture_->reload();
+		if ( !objFile_.isModified() ) return;
 		std::cout << "Reloading Mesh..." << std::endl;
 
-		ObjData objData = meshObj_.parseObj();
+		ObjData objData = objFile_.parseObj();
 		reloadVertexData_( objData );
 	}
 
@@ -72,8 +69,8 @@ namespace Engine {
 				indices.push_back( element->second );
 			}
 		}
-		std::cout << "Polygons: " << indices.size() / 3 << std::endl;
-		std::cout << "Vertices: " << vertexData.size() / 8 << std::endl;
+		//std::cout << "Polygons: " << indices.size() / 3 << std::endl;
+		//std::cout << "Vertices: " << vertexData.size() / 8 << std::endl;
 		indicesSize_ = indices.size();
 		init_( vertexData, indices );
 	}
