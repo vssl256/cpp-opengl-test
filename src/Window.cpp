@@ -60,6 +60,7 @@ namespace Engine {
         glViewport( 0, 0, width_, height_ );
 
 		keys = std::vector< bool >( GLFW_KEY_LAST - 1 );
+		windowSize_ = ivec2( width_, height_ );
 
 		initMonitor_();
 
@@ -195,10 +196,12 @@ namespace Engine {
 	void Window::toggleFullscreen_()
 	{
 		if ( !isFullscreen_ ) {
+			glfwGetWindowPos( window_, &windowPos_.x, &windowPos_.y );
+			glfwGetWindowSize( window_, &windowSize_.x, &windowSize_.y );
 			glfwSetWindowMonitor( window_, monitor_, 0, 0, mode_->width, mode_->height, mode_->refreshRate );
 		}
 		else {
-			glfwSetWindowMonitor( window_, nullptr, 0, 0, width_, height_, mode_->refreshRate );
+			glfwSetWindowMonitor( window_, nullptr, windowPos_.x, windowPos_.y, windowSize_.x, windowSize_.y, mode_->refreshRate );
 		}
 		isFullscreen_ = !isFullscreen_;
 	}

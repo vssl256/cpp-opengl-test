@@ -9,6 +9,7 @@ struct GLFWmonitor;
 struct GLFWvidmode;
 
 using glm::vec2;
+using glm::ivec2;
 namespace Engine {
 	class Window {
 		GLFWwindow* window_{};
@@ -22,6 +23,8 @@ namespace Engine {
 		std::vector< bool > keys;
 		bool swapInterval_{ 1 };
 		bool isFullscreen_{ 0 };
+		ivec2 windowSize_{};
+		ivec2 windowPos_{};
 		int polygonMode_[ 2 ];
 		void init_();
 		void initMonitor_();
