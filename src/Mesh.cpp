@@ -24,27 +24,32 @@ namespace Engine {
 		start = glfwGetTime();
 		initVertexData_( objData );
 		std::clog << ( glfwGetTime() - start ) * 1000 << " ms (loading)" << std::endl;
-		init_();
 	}
 
-	void Mesh::reload() {
+	Mesh Mesh::textMesh( const std::string& name )
+	{
+		return Mesh{};
+	}
+
+	void Mesh::reload()
+	{
 		if ( !meshObj_.isModified() ) return;
 		std::cout << "Reloading Mesh..." << std::endl;
 
 		ObjData objData = meshObj_.parseObj();
 		reloadVertexData_( objData );
-		init_();
 	}
 
 	void Mesh::reloadVertexData_( const ObjData& obj )
 	{
-		vertexData_.clear();
-		indices_.clear();
 		initVertexData_( obj );
 	}
 
 	void Mesh::initVertexData_( const ObjData& obj )
 	{
+		std::vector<float> vertexData{};
+		std::vector<unsigned int> indices{};
+
 		std::vector<ivec3> uniqueVertices;
 		std::map<ivec3, int, IVec3Comparator> uMap;
 
@@ -57,33 +62,35 @@ namespace Engine {
 				const vec3& v 	= obj.vertices[ vi ];
 				const vec2& u 	= obj.uvs[ ui ];
 				const vec3& n	= obj.normals[ ni ];
-				vertexData_.insert( vertexData_.end(), {
+				vertexData.insert( vertexData.end(), {
 					v.x, v.y, v.z,	u.s, -u.t,	n.x, n.y, n.z
 				} );
 
-				indices_.push_back( uMap.size() - 1 );
+				indices.push_back( uMap.size() - 1 );
 			}
 			else {
-				indices_.push_back( element->second );
+				indices.push_back( element->second );
 			}
 		}
-		std::cout << "Polygons: " << indices_.size() / 3 << std::endl;
-		std::cout << "Vertices: " << vertexData_.size() / 8 << std::endl;
+		std::cout << "Polygons: " << indices.size() / 3 << std::endl;
+		std::cout << "Vertices: " << vertexData.size() / 8 << std::endl;
+		indicesSize_ = indices.size();
+		init_( vertexData, indices );
 	}
 
-    void Mesh::init_()
+    void Mesh::init_( std::vector<float> vertexData, std::vector<unsigned int> indices )
 	{
 	    unsigned int VBO;
 	    glGenBuffers( 1, &VBO );
 	    glBindBuffer( GL_ARRAY_BUFFER, VBO );
-	    glBufferData( GL_ARRAY_BUFFER, vertexData_.size() * sizeof( float ), vertexData_.data(), GL_STATIC_DRAW );
+	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
 
 	    glGenVertexArrays( 1, &VAO_ );
 	    glBindVertexArray( VAO_ );
 
 	    glGenBuffers( 1, &EBO_ );
 	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
-	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices_.size() * sizeof( unsigned int ), indices_.data(), GL_STATIC_DRAW );
+	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
 
 	    glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void* )( nullptr ) );
 	    glEnableVertexAttribArray( 0 );
@@ -102,7 +109,7 @@ namespace Engine {
 		glBindTexture( GL_TEXTURE_2D, texture_->texture );
         glBindVertexArray( VAO_ );
 
-	    glDrawElements( GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, nullptr );
+	    glDrawElements( GL_TRIANGLES, indicesSize_, GL_UNSIGNED_INT, nullptr );
 		//glDrawArrays( GL_TRIANGLES, 0, vertexData_.size() / 5 );
 	}
 }

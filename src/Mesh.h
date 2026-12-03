@@ -22,27 +22,21 @@ struct IVec3Comparator {
 namespace Engine {
 	class Mesh {
         const char* modelPath_{ "assets/models/" };
-		std::vector<Triangle> triangles_;
 		Texture* texture_;
-		std::vector<unsigned int> indices_;
-		std::vector<float> vertexData_;
+		std::size_t indicesSize_{};
 		Utils::File meshObj_;
 
 		unsigned int VAO_;
 		unsigned int EBO_;
 		void reloadVertexData_( const ObjData& obj );
 		void initVertexData_( const ObjData& obj );
-		void init_();
+		void init_( std::vector<float> vertexData, std::vector<unsigned int> indices );
 	public:
 		Shader* shader;
+		Mesh() = default;
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
+		Mesh textMesh( const std::string& name ); 
 		void draw() const;
 		void reload();
-	};
-
-	class TextMesh : public Mesh {
-		
-	public:
-		TextMesh();
 	};
 }
