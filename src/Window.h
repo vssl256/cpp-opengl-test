@@ -23,6 +23,7 @@ namespace Engine {
 		std::vector< bool > keys;
 		bool swapInterval_{ 1 };
 		bool isFullscreen_{ 0 };
+		bool isFirstFrame_{ 1 };
 		ivec2 windowSize_{};
 		ivec2 windowPos_{};
 		int polygonMode_[ 2 ];

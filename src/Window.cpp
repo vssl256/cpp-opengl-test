@@ -3,12 +3,13 @@
 #include <iostream>
 #include <ostream>
 #include <vector>
+#include <algorithm>
 #include <glm/glm.hpp>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-//#define BG_COLOR 0.188f, 0.039f, 0.14f, 1.0f
-#define BG_COLOR 0.0f, 0.502f, 0.502f, 1.0f 
+#define BG_COLOR 0.188f, 0.039f, 0.14f, 1.0f
+//#define BG_COLOR 0.0f, 0.502f, 0.502f, 1.0f 
 
 namespace Engine {
     Window::Window( const char* title, const int width, const int height ) :
@@ -152,7 +153,12 @@ namespace Engine {
 	void Window::mouse_callback_( GLFWwindow* window, double xpos, double ypos )
 	{
 		auto* self = static_cast<Window*>( glfwGetWindowUserPointer( window ) );
-		if ( glfwGetInputMode( self->window_, GLFW_CURSOR ) == GLFW_CURSOR_NORMAL ) return;
+		if ( glfwGetInputMode( self->window_, GLFW_CURSOR ) == GLFW_CURSOR_NORMAL ) { return; }
+		if ( self->isFirstFrame_ ) {
+			self->cursorPos_ = vec2( xpos, ypos );
+			self->isFirstFrame_ = false;
+			return;
+		}
 		self->cursorOffset_.x += xpos - self->cursorPos_.x;
 		self->cursorOffset_.y += self->cursorPos_.y - ypos;
 		self->cursorPos_ = vec2( xpos, ypos );
@@ -173,6 +179,7 @@ namespace Engine {
 				break;
 			case GLFW_CURSOR_DISABLED:
 				glfwSetInputMode( window_, GLFW_CURSOR, GLFW_CURSOR_NORMAL );
+				isFirstFrame_ = true;
 				break;
 		}
 	}
@@ -205,6 +212,7 @@ namespace Engine {
 			glfwSetWindowMonitor( window_, nullptr, windowPos_.x, windowPos_.y, windowSize_.x, windowSize_.y, mode_->refreshRate );
 		}
 		isFullscreen_ = !isFullscreen_;
+		isFirstFrame_ = true;
 	}
 
 	void Window::toggleVsync_()
