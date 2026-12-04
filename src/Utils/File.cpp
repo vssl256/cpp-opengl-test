@@ -24,6 +24,7 @@ namespace Utils {
 		Glyph glyph{};
 		std::vector<Kerning> kernings;
 		Kerning kerning{};
+		std::map<char, Glyph> charMap;
 
 		std::istringstream input{ read() };
 		std::string state{ "search" };
@@ -36,6 +37,7 @@ namespace Utils {
 			if ( state == "chars" ) {
 				if ( type == "}," || type == "}" ) {
 					chars.push_back( glyph );
+					charMap.insert( { ( char )glyph.id, glyph } );
 					glyph = {};
 					continue;
 				}
@@ -93,8 +95,7 @@ namespace Utils {
 			else if ( type == "\"chars\":" ) state = "chars";
 			else if ( type == "\"kernings\":" ) state = "kernings";
 		}
-
-		return FontData{ common, pages, chars, kernings };
+		return FontData{ common, pages, chars, kernings, charMap };
 	}
 
 	ObjData File::parseObj() const {

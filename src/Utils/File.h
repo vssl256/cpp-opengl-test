@@ -2,8 +2,8 @@
 
 #include <string>
 #include <filesystem>
-#include <map>
 #include <vector>
+#include <map>
 #include <glm/glm.hpp>
 
 namespace fs = std::filesystem;
@@ -56,6 +56,7 @@ struct FontData {
 	std::vector<std::string> pages;
 	std::vector<Glyph> chars;
 	std::vector<Kerning> kernings;
+	std::map<char, Glyph> charMap;
 };
 
 namespace Utils {

@@ -3,6 +3,7 @@
 #include "Shader.h"
 #include "Texture.h"
 #include "Utils/File.h"
+#include "Font.h"
 
 #include <iostream>
 #include <vector>
@@ -22,8 +23,9 @@ namespace Engine {
 		initVertexData_( objData );
 	}
 
-	Mesh Mesh::textMesh( const std::string& name )
+	Mesh Mesh::textMesh( Font font, const std::string& text ) 
 	{
+		std::vector<vec4> quads;
 		return Mesh{};
 	}
 

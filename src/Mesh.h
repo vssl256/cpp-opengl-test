@@ -4,6 +4,7 @@
 #include "Texture.h"
 #include "Shader.h"
 #include "Utils/File.h"
+#include "Font.h"
 
 #include <vector>
 
@@ -35,7 +36,7 @@ namespace Engine {
 		Shader* shader;
 		Mesh() = default;
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
-		Mesh textMesh( const std::string& name ); 
+		Mesh textMesh( Font font, const std::string& text ); 
 		void draw() const;
 		void reload();
 	};

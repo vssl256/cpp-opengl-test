@@ -12,5 +12,7 @@ namespace Engine {
 
 	public:
 		Font( const std::string& name );
+		Glyph getChar( char c );
+		void reload();
 	};
 }

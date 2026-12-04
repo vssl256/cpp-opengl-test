@@ -58,7 +58,7 @@ int main()
     {
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
-		//Font font{ "font2" };
+		Font font{ "font" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
