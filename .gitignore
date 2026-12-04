@@ -10,3 +10,5 @@
 /assets/models/*mtl
 /compile_commands.json
 /libglad.a
+/src/*.swp
+/*.swp
