@@ -12,8 +12,7 @@ namespace Engine {
 
 	Glyph Font::getChar( char c )
 	{
-		short id = fontData_.charMap[ c ].id;
-		return Glyph{};
+		return fontData_.charMap[ c ];
 	}
 
 	void Font::reload()
