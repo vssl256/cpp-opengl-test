@@ -23,9 +23,29 @@ namespace Engine {
 		initVertexData_( objData );
 	}
 
-	Mesh Mesh::textMesh( Font font, const std::string& text ) 
+	struct Quad {
+		std::vector<vec2> points;
+	};
+
+	Mesh Mesh::textMesh( Font* font, const std::string& text ) 
 	{
-		std::vector<vec4> quads;
+		std::vector<Quad> quads;
+		std::size_t x{};
+		std::size_t y{};
+		for ( const auto& c : text ) {
+			std::vector<vec2> quad;
+			Glyph glyph = font->getChar( c );
+			quad.insert( quad.end(), {
+				vec2(  ),
+				vec2(  ),
+				vec2(  ),
+				vec2(  )
+			} );
+			Quad quad{  }
+			quads.insert( quad );
+			x += glyph.width + glyph.xadvance;
+			
+		}
 		return Mesh{};
 	}
 

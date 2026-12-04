@@ -36,7 +36,7 @@ namespace Engine {
 		Shader* shader;
 		Mesh() = default;
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
-		Mesh textMesh( Font font, const std::string& text ); 
+		static Mesh textMesh( Font* font, const std::string& text ); 
 		void draw() const;
 		void reload();
 	};

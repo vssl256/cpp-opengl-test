@@ -59,6 +59,7 @@ int main()
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
 		Font font{ "font" };
+		Mesh textMesh = Mesh::textMesh( &font, "aaaAAA" );
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
