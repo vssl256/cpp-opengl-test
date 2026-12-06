@@ -59,14 +59,13 @@ int main()
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
 		Shader fontShader{ "font" };
-		Texture fontTexture{ "font.png" };
-
+		Texture fontTexture{ "font2.png" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Font font{ "font", &fontShader, &fontTexture };
-	   	Mesh textMesh{ &font, "aaaAAA" };
+		Font font{ "font2", &fontShader, &fontTexture };
+	   	Mesh textMesh{ &font, "Penis Eater" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };

@@ -56,12 +56,12 @@ namespace Engine {
 			quad.vertices[ 1 ] = vec2( xMax, yBottom );
 			quad.vertices[ 2 ] = vec2( xMin, yTop );
 			quad.vertices[ 3 ] = vec2( xMax, yTop );
-			x += glyph.width + glyph.xadvance;
+			x += glyph.xadvance;
 
-			quad.uvs[ 0 ] = vec2( sMin, tMin );
-			quad.uvs[ 1 ] = vec2( sMax, tMin );
-			quad.uvs[ 2 ] = vec2( sMin, sMax );
-			quad.uvs[ 3 ] = vec2( sMax, sMax );
+			quad.uvs[ 0 ] = vec2( sMin, tMax );
+			quad.uvs[ 1 ] = vec2( sMax, tMax );
+			quad.uvs[ 2 ] = vec2( sMin, tMin );
+			quad.uvs[ 3 ] = vec2( sMax, tMin );
 
 			quads.push_back( quad );
 		}

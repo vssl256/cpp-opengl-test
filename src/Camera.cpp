@@ -17,7 +17,7 @@ namespace Engine {
 	void Camera::init_() {
 		view_ = lookAt( position_, position_ + front_, up_ );
 		projection_ = perspective( radians( 70.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
-		ortho_ = ortho( 0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f );
+		ortho_ = ortho( 0.0f, 800.0f, 600.0f, 0.0f, -1.0f, 1.0f );
 	}
 
 	void Camera::updateProjection( float aspectRatio ) {
@@ -25,7 +25,7 @@ namespace Engine {
 	}
 
 	void Camera::updateOrtho( int width, int height ) {
-		ortho_ = ortho( 0.0f, ( float )width, 0.0f, ( float )height, -1.0f, 1.0f );
+		ortho_ = ortho( 0.0f, ( float )width, ( float )height, 0.0f, -1.0f, 1.0f );
 	}
 
 	void Camera::move( vec3 to ) {

@@ -10,6 +10,6 @@ uniform sampler2D texture1;
 
 void main() {
 	vec4 tex = texture( texture1, TexCoord );
-    tex = vec4( 1.0, 0.0, 1.0, 1.0 );
+    tex = vec4( 1.0, 0.0, 1.0, tex.a );
     FragColor = tex;
 }
