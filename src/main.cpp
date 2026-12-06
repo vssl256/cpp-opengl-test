@@ -64,7 +64,7 @@ int main()
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Font font{ "font", &fontShader, &fontTexture, 0.4f };
+		Font font{ "font", &fontShader, &fontTexture };
 	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
@@ -76,10 +76,10 @@ int main()
 		std::vector<Object> objects;
 		Object object{ &mesh1, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
 		Object object2{ &mesh2, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
-		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
 		objects.insert( objects.end(), { object, object2 } );
 
 		std::vector<Object> uiObjects;
+		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 0.4f ) };
 		uiObjects.insert( uiObjects.end(), { text } );
 
 		Camera camera{ vec3( 0.0f, 0.0f, 3.0f ) };

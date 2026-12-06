@@ -13,13 +13,12 @@ namespace Engine {
 		FontData fontData_;
 
 	public:
-		Font( const std::string& name, Shader* shader, Texture* texture, float size );
+		Font( const std::string& name, Shader* shader, Texture* texture );
 		Glyph getChar( char c );
 		short getAtlasWidth();
 		short getAtlasHeight();
 		void reload();
 		Shader* shader;
 		Texture* texture;
-		float size{ 1.0f };
 	};
 }

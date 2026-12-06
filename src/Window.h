@@ -52,6 +52,7 @@ namespace Engine {
 		int getWidth() const;
 		int getHeight() const;
 		vec2 getCursorOffset();
+		char lastKey{};
 
 		~Window();
 		Window( const Window& ) = delete;

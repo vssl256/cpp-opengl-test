@@ -142,6 +142,7 @@ namespace Engine {
 		auto* self = static_cast< Window* >( glfwGetWindowUserPointer( window ) );
 		if ( key >= 0 && key <= GLFW_KEY_LAST ) {
 			self->keys[ key ] = action != GLFW_RELEASE;
+			if ( action != GLFW_RELEASE ) self->lastKey = key;
 		}
 		if ( action == GLFW_PRESS ) {
 			if ( self->isKeyPressed( GLFW_KEY_ESCAPE ) )		glfwSetWindowShouldClose( window, GLFW_TRUE );

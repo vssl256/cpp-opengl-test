@@ -41,17 +41,16 @@ namespace Engine {
 		std::vector<Quad> quads;
 		std::size_t x{};
 		std::size_t y{};
-		float size = font_->size;
 		short aWidth = font_->getAtlasWidth();
 		short aHeight = font_->getAtlasHeight();
 		for ( const auto& c : text ) {
 			Quad quad;
 			Glyph glyph = font_->getChar( c );
 
-			float xMin = ( float )x * size;
-			float xMax = ( float )( x + glyph.width ) * size;
-			float yTop = ( float )y * size;
-			float yBottom = ( float )( y + glyph.height ) * size;
+			float xMin = ( float )x;
+			float xMax = ( float )( x + glyph.width );
+			float yTop = ( float )y;
+			float yBottom = ( float )( y + glyph.height );
 
 
 			float sMin = ( float )glyph.x / aWidth;
