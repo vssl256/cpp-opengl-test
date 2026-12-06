@@ -34,6 +34,7 @@ void main()
 	float dist = length( FragPos - viewPos );
 	vec3 specular = specularStrength * spec * lightColor;
 	vec4 tex = texture( texture1, TexCoord );
+	//tex = vec4( 1.0, 0.0, 1.0, 1.0 );
 
 
 	vec3 result = ( ambient + diffuse + specular ) * tex.rgb;

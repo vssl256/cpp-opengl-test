@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Utils/File.h"
+#include "Texture.h"
+#include "Shader.h"
 
 #include <string>
 
@@ -11,8 +13,12 @@ namespace Engine {
 		FontData fontData_;
 
 	public:
-		Font( const std::string& name );
+		Font( const std::string& name, Shader* shader, Texture* texture );
 		Glyph getChar( char c );
+		short getAtlasWidth();
+		short getAtlasHeight();
 		void reload();
+		Shader* shader;
+		Texture* texture;
 	};
 }

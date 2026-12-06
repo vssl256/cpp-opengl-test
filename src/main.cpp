@@ -58,13 +58,16 @@ int main()
     {
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
-		Font font{ "font" };
-		Mesh textMesh = Mesh::textMesh( &font, "aaaAAA" );
+		Shader fontShader{ "font" };
+		Texture fontTexture{ "font.png" };
+
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Mesh mesh1{ "penger", &shader, &texture };
+		Font font{ "font", &fontShader, &fontTexture };
+	   	Mesh textMesh{ &font, "aaaAAA" };
+		Mesh mesh1{ "penger", &shader, &fontTexture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 
@@ -74,12 +77,15 @@ int main()
 		std::vector<Object> objects;
 		Object object{ &mesh1, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
 		Object object2{ &mesh2, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
-
+		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
 		objects.insert( objects.end(), { object, object2 } );
+
+		std::vector<Object> uiObjects;
+		uiObjects.insert( uiObjects.end(), { text } );
 
 		Camera camera{ vec3( 0.0f, 0.0f, 3.0f ) };
 
-		Renderer renderer{ &camera, objects };
+		Renderer renderer{ &camera, objects, uiObjects };
 
 		double currentTime = glfwGetTime();
 		double deltaTime{};
@@ -99,6 +105,8 @@ int main()
 
 			glDisable( GL_DEPTH_TEST );
 
+			renderer.renderUI();
+
             window.swapBuffers();
             Window::pollEvents();
 			if ( timeElapsed > 1.0 ) {
@@ -106,6 +114,7 @@ int main()
 				window.rename( fps );
 				timeElapsed = 0;
 			}
+			fontShader.recompile();
 			shader.recompile();
 			mesh1.reload();
 			mesh2.reload();
