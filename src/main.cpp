@@ -59,12 +59,12 @@ int main()
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
 		Shader fontShader{ "font" };
-		Texture fontTexture{ "font2.png" };
+		Texture fontTexture{ "font.png" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Font font{ "font2", &fontShader, &fontTexture, 5.0f };
+		Font font{ "font", &fontShader, &fontTexture, 0.4f };
 	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
@@ -111,9 +111,9 @@ int main()
 			if ( timeElapsed > 1.0 ) {
 				fps = 1 / ( glfwGetTime() - currentTime );
 				window.rename( fps );
+				textMesh.reloadText( std::to_string( fps ) );
 				timeElapsed = 0;
 			}
-			textMesh.reloadText( "ass" );
 			fontShader.recompile();
 			shader.recompile();
 			mesh1.reload();

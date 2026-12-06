@@ -34,14 +34,17 @@ namespace Engine {
 		Utils::File objFile_;
 		Font* font_;
 
-		unsigned int VAO_;
-		unsigned int EBO_;
+		unsigned int VBO_{};
+		unsigned int VAO_{};
+		unsigned int EBO_{};
 		void reloadVertexData_( const ObjData& obj );
 		void initVertexData_( const ObjData& obj );
 		void init_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices );
 		void loadTextMesh_( const std::string& text );
 		void initTextVertexData_( const std::vector<Quad>& quads );
 		void initText_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices );
+
+		void purgeBuffers();
 	public:
 		Shader* shader;
 		Mesh() = default;

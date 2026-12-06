@@ -36,11 +36,6 @@ namespace Engine {
 		loadTextMesh_( text );
 	}
 
-	void Mesh::reloadText( const std::string& text )
-	{
-		loadTextMesh_( text );
-	}
-
 	void Mesh::loadTextMesh_( const std::string& text )
 	{
 		std::vector<Quad> quads;
@@ -106,16 +101,18 @@ namespace Engine {
 
 	void Mesh::initText_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices )
 	{
-	    unsigned int VBO;
-	    glGenBuffers( 1, &VBO );
-	    glBindBuffer( GL_ARRAY_BUFFER, VBO );
+		if ( !VBO_ ) {
+			glGenBuffers( 1, &VBO_ );
+			glGenVertexArrays( 1, &VAO_ );
+			glGenBuffers( 1, &EBO_ );
+		}
+
+		glBindVertexArray( VAO_ );
+
+		glBindBuffer( GL_ARRAY_BUFFER, VBO_ );
 	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
 
-	    glGenVertexArrays( 1, &VAO_ );
-	    glBindVertexArray( VAO_ );
-
-	    glGenBuffers( 1, &EBO_ );
-	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
+		glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
 	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
 		
 		glVertexAttribPointer( 0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), ( void* )( nullptr ) );
@@ -125,12 +122,18 @@ namespace Engine {
 		glEnableVertexAttribArray( 1 );
 	}
 
+	void Mesh::reloadText( const std::string& text )
+	{
+		loadTextMesh_( text );
+	}
+
 	void Mesh::reload()
 	{
 		texture_->reload();
 		if ( !objFile_.isModified() ) return;
 		std::cout << "Reloading Mesh..." << std::endl;
 
+		purgeBuffers();
 		ObjData objData = objFile_.parseObj();
 		reloadVertexData_( objData );
 	}
@@ -175,9 +178,8 @@ namespace Engine {
 
     void Mesh::init_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices )
 	{
-	    unsigned int VBO;
-	    glGenBuffers( 1, &VBO );
-	    glBindBuffer( GL_ARRAY_BUFFER, VBO );
+	    glGenBuffers( 1, &VBO_ );
+	    glBindBuffer( GL_ARRAY_BUFFER, VBO_ );
 	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
 
 	    glGenVertexArrays( 1, &VAO_ );
@@ -195,6 +197,13 @@ namespace Engine {
 
 		glVertexAttribPointer( 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void*)( 5 * sizeof( float ) ) );
 		glEnableVertexAttribArray( 2 );
+	}
+
+	void Mesh::purgeBuffers()
+	{
+		glDeleteVertexArrays( 1, &VAO_ );
+		glDeleteBuffers( 1, &VBO_ );
+		glDeleteBuffers( 1, &EBO_ );
 	}
 
     void Mesh::draw() const
