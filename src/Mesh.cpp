@@ -28,23 +28,35 @@ namespace Engine {
 		return y1 + ( ( x - x1 ) * ( y2 - y1 ) ) / ( x2 - x1 );
 	}	
 
-	Mesh::Mesh( Font* font, const std::string& text ) 
+	Mesh::Mesh( Font* font, const std::string& text ) :
+	font_( font )
 	{
-		texture_ = font->texture;
-		shader = font->shader;
+		texture_ = font_->texture;
+		shader = font_->shader;
+		loadTextMesh_( text );
+	}
+
+	void Mesh::reloadText( const std::string& text )
+	{
+		loadTextMesh_( text );
+	}
+
+	void Mesh::loadTextMesh_( const std::string& text )
+	{
 		std::vector<Quad> quads;
 		std::size_t x{};
 		std::size_t y{};
-		short aWidth = font->getAtlasWidth();
-		short aHeight = font->getAtlasHeight();
+		float size = font_->size;
+		short aWidth = font_->getAtlasWidth();
+		short aHeight = font_->getAtlasHeight();
 		for ( const auto& c : text ) {
 			Quad quad;
-			Glyph glyph = font->getChar( c );
+			Glyph glyph = font_->getChar( c );
 
-			float xMin = ( float )x;
-			float xMax = ( float )( x + glyph.width );
-			float yTop = ( float )y;
-			float yBottom = ( float )( y + glyph.height );
+			float xMin = ( float )x * size;
+			float xMax = ( float )( x + glyph.width ) * size;
+			float yTop = ( float )y * size;
+			float yBottom = ( float )( y + glyph.height ) * size;
 
 
 			float sMin = ( float )glyph.x / aWidth;
@@ -66,21 +78,6 @@ namespace Engine {
 			quads.push_back( quad );
 		}
 		initTextVertexData_( quads );
-	}
-
-	void Mesh::reload()
-	{
-		texture_->reload();
-		if ( !objFile_.isModified() ) return;
-		std::cout << "Reloading Mesh..." << std::endl;
-
-		ObjData objData = objFile_.parseObj();
-		reloadVertexData_( objData );
-	}
-
-	void Mesh::reloadVertexData_( const ObjData& obj )
-	{
-		initVertexData_( obj );
 	}
 
 	void Mesh::initTextVertexData_( const std::vector<Quad>& quads )
@@ -105,6 +102,42 @@ namespace Engine {
 		}
 		indicesSize_ = indices.size();
 		initText_( vertexData, indices );
+	}
+
+	void Mesh::initText_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices )
+	{
+	    unsigned int VBO;
+	    glGenBuffers( 1, &VBO );
+	    glBindBuffer( GL_ARRAY_BUFFER, VBO );
+	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
+
+	    glGenVertexArrays( 1, &VAO_ );
+	    glBindVertexArray( VAO_ );
+
+	    glGenBuffers( 1, &EBO_ );
+	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
+	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
+		
+		glVertexAttribPointer( 0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), ( void* )( nullptr ) );
+		glEnableVertexAttribArray( 0 );
+
+		glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), ( void* )( 2 * sizeof( float ) ) );
+		glEnableVertexAttribArray( 1 );
+	}
+
+	void Mesh::reload()
+	{
+		texture_->reload();
+		if ( !objFile_.isModified() ) return;
+		std::cout << "Reloading Mesh..." << std::endl;
+
+		ObjData objData = objFile_.parseObj();
+		reloadVertexData_( objData );
+	}
+
+	void Mesh::reloadVertexData_( const ObjData& obj )
+	{
+		initVertexData_( obj );
 	}
 
 	void Mesh::initVertexData_( const ObjData& obj )
@@ -138,27 +171,6 @@ namespace Engine {
 		//std::cout << "Vertices: " << vertexData.size() / 8 << std::endl;
 		indicesSize_ = indices.size();
 		init_( vertexData, indices );
-	}
-
-	void Mesh::initText_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices )
-	{
-	    unsigned int VBO;
-	    glGenBuffers( 1, &VBO );
-	    glBindBuffer( GL_ARRAY_BUFFER, VBO );
-	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
-
-	    glGenVertexArrays( 1, &VAO_ );
-	    glBindVertexArray( VAO_ );
-
-	    glGenBuffers( 1, &EBO_ );
-	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
-	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
-		
-		glVertexAttribPointer( 0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), ( void* )( nullptr ) );
-		glEnableVertexAttribArray( 0 );
-
-		glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), ( void* )( 2 * sizeof( float ) ) );
-		glEnableVertexAttribArray( 1 );
 	}
 
     void Mesh::init_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices )

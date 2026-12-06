@@ -10,8 +10,8 @@
 #include <GLFW/glfw3.h>
 
 namespace Engine {
-	Renderer::Renderer( Camera* camera, std::vector<Object> objects, std::vector<Object> uiObjects ) :
-	camera_( camera ), objects_( std::move( objects ) ), uiObjects_( std::move( uiObjects ) )
+	Renderer::Renderer( Camera* camera, std::vector<Object> objects, std::vector<Object>& uiObjects ) :
+	camera_( camera ), objects_( std::move( objects ) ), uiObjects_( uiObjects )
 	{
 
 	}

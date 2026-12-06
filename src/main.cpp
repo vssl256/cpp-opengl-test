@@ -64,8 +64,8 @@ int main()
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Font font{ "font2", &fontShader, &fontTexture };
-	   	Mesh textMesh{ &font, "Penis Eater" };
+		Font font{ "font2", &fontShader, &fontTexture, 5.0f };
+	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
@@ -113,6 +113,7 @@ int main()
 				window.rename( fps );
 				timeElapsed = 0;
 			}
+			textMesh.reloadText( "ass" );
 			fontShader.recompile();
 			shader.recompile();
 			mesh1.reload();
