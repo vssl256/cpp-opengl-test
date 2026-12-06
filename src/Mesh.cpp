@@ -41,29 +41,21 @@ namespace Engine {
 			Quad quad;
 			Glyph glyph = font->getChar( c );
 
-			float xMin = ( float )x / 960 * 2.0f - 1.0f;
-			float xMax = ( float )( x + glyph.width ) / 960 * 2.0f - 1.0f;
-			float yMin = 0.0f - ( float )y / 540;
-			float yMax = 1.0f - ( float )( y + glyph.height ) / 540 * 2.0f;
+			float xMin = ( float )x;
+			float xMax = ( float )( x + glyph.width );
+			float yTop = ( float )y;
+			float yBottom = ( float )( y + glyph.height );
 
 
 			float sMin = ( float )glyph.x / aWidth;
 			float sMax = ( float )( glyph.x + glyph.width ) / aWidth;
 			float tMin = ( float ) glyph.y / aHeight;
 			float tMax = ( float )( glyph.y + glyph.height ) / aHeight;
-			//xMin = -1.0f;
-			//xMax = 1.0f;
-			//yMin = -1.0f;
-			//yMax = 1.0f;
-			//sMin = 0.0f;
-			//sMax = 1.0f;
-			//tMin = 0.0f;
-			//tMax = 1.0f;
 
-			quad.vertices[ 0 ] = vec2( xMin, yMin );
-			quad.vertices[ 1 ] = vec2( xMax, yMin );
-			quad.vertices[ 2 ] = vec2( xMin, yMax );
-			quad.vertices[ 3 ] = vec2( xMax, yMax );
+			quad.vertices[ 0 ] = vec2( xMin, yBottom );
+			quad.vertices[ 1 ] = vec2( xMax, yBottom );
+			quad.vertices[ 2 ] = vec2( xMin, yTop );
+			quad.vertices[ 3 ] = vec2( xMax, yTop );
 			x += glyph.width + glyph.xadvance;
 
 			quad.uvs[ 0 ] = vec2( sMin, tMin );

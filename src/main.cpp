@@ -67,7 +67,7 @@ int main()
         Shader shader{ "a" };
 		Font font{ "font", &fontShader, &fontTexture };
 	   	Mesh textMesh{ &font, "aaaAAA" };
-		Mesh mesh1{ "penger", &shader, &fontTexture };
+		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 

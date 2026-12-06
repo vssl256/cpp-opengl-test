@@ -24,6 +24,7 @@ namespace Engine {
         unsigned int shaderProgram{};
 		Shader() = default;
         explicit Shader( const std::string& name );
+		void use() const;
 		void recompile();
 		int getUniformLocation( const char* name );
 		void setUniform1f( int loc, float value );

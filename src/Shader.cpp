@@ -42,6 +42,11 @@ namespace Engine {
 		glUniform3fv( loc, 1, value_ptr( value ) );
 	}
 
+	void Shader::use() const
+	{
+		glUseProgram( shaderProgram );
+	}
+
 	void Shader::setUniform1i( const char* name, int value ) {
 		glUniform1i( glGetUniformLocation( shaderProgram, name ), value );
 	}
