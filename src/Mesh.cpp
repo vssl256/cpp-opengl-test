@@ -39,19 +39,18 @@ namespace Engine {
 	void Mesh::loadTextMesh_( const std::string& text )
 	{
 		std::vector<Quad> quads;
-		std::size_t x{};
-		std::size_t y{};
+		short x{};
+		short y{};
 		short aWidth = font_->getAtlasWidth();
 		short aHeight = font_->getAtlasHeight();
 		for ( const auto& c : text ) {
 			Quad quad;
 			Glyph glyph = font_->getChar( c );
 
-			float xMin = ( float )x;
-			float xMax = ( float )( x + glyph.width );
-			float yTop = ( float )y;
-			float yBottom = ( float )( y + glyph.height );
-
+			float xMin =	x + glyph.xoffset;
+			float xMax =	xMin + glyph.width;
+			float yTop =	y + glyph.yoffset;;
+			float yBottom = yTop + glyph.height;
 
 			float sMin = ( float )glyph.x / aWidth;
 			float sMax = ( float )( glyph.x + glyph.width ) / aWidth;
@@ -62,7 +61,6 @@ namespace Engine {
 			quad.vertices[ 1 ] = vec2( xMax, yBottom );
 			quad.vertices[ 2 ] = vec2( xMin, yTop );
 			quad.vertices[ 3 ] = vec2( xMax, yTop );
-			x += glyph.xadvance;
 
 			quad.uvs[ 0 ] = vec2( sMin, tMax );
 			quad.uvs[ 1 ] = vec2( sMax, tMax );
@@ -70,6 +68,7 @@ namespace Engine {
 			quad.uvs[ 3 ] = vec2( sMax, tMin );
 
 			quads.push_back( quad );
+			x += glyph.xadvance;
 		}
 		initTextVertexData_( quads );
 	}

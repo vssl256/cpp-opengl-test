@@ -59,12 +59,12 @@ int main()
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
 		Shader fontShader{ "font" };
-		Texture fontTexture{ "font.png" };
+		Texture fontTexture{ "Unnamed.png" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Font font{ "font", &fontShader, &fontTexture };
+		Font font{ "Unnamed", &fontShader, &fontTexture };
 	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
@@ -79,7 +79,7 @@ int main()
 		objects.insert( objects.end(), { object, object2 } );
 
 		std::vector<Object> uiObjects;
-		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 0.4f ) };
+		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
 		uiObjects.insert( uiObjects.end(), { text } );
 
 		Camera camera{ vec3( 0.0f, 0.0f, 3.0f ) };
