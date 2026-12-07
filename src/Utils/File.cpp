@@ -4,6 +4,7 @@
 #include <fstream>
 #include <filesystem>
 #include <cstring>
+#include <cstdio>
 #include <cerrno>
 #include <utility>
 #include <vector>
@@ -17,7 +18,65 @@ namespace Utils {
 		lastModified_ = fs::last_write_time( path_, err );
     }
 
-	FontData File::parseFont() const {
+	FontData File::parseFont() const // if parseFont is that good, why there isn't parseFont2? oh, wait
+	{
+		Common common{};
+		std::vector<std::string> pages;
+		std::vector<Glyph> chars;
+		Glyph glyph{};
+		std::vector<Kerning> kernings;
+		Kerning kerning{};
+		std::map<char, Glyph> charMap;
+
+		std::istringstream input{ read() };
+		for ( std::string line; std::getline( input, line ); ) {
+			std::istringstream iss( line );
+
+			std::string type;
+			if ( !( iss >> type ) ) continue;
+
+			if ( type == "char" ) {
+				std::sscanf( line.c_str(),
+					"%*s id=%i x=%i y=%i width=%i height=%i xoffset=%i yoffset=%i xadvance=%i page=%i chnl=%i",
+					&glyph.id,
+					&glyph.x, &glyph.y,
+					&glyph.width, &glyph.height,
+					&glyph.xoffset, &glyph.yoffset,
+					&glyph.xadvance,
+					&glyph.page, &glyph.chnl
+				);
+				chars.push_back( glyph );
+				charMap.insert( { ( char )glyph.id, glyph } );
+				glyph = {};
+				continue;
+			}
+
+			if ( type == "common" ) {
+				std::sscanf( line.c_str(),
+					"%*s lineHeight=%i base=%i scaleW=%i scaleH=%i pages=%i packed=%i alphaChnl=%i redChnl=%i greenChnl=%i blueChnl=%i",
+					&common.lineHeight,
+					&common.base,
+					&common.scaleW, &common.scaleH,
+					&common.pages, &common.packed,
+					&common.alphaChnl, &common.redChnl, &common.greenChnl, &common.blueChnl
+				);
+			}
+
+			if ( type == "page" ) {
+				char page[16];
+				std::sscanf( line.c_str(),
+					"%*s %*s file=\"%16[^\"]\"",
+					&page
+				);
+				pages.push_back( page );
+			}
+
+		}
+		return FontData{ common, pages, chars, kernings, charMap };
+	}
+
+	FontData File::parseFont2() const
+	{
 		Common common{};
 		std::vector<std::string> pages;
 		std::vector<Glyph> chars;

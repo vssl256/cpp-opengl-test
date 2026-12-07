@@ -16,6 +16,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include "Utils/File.h"
+
 #define WIN_WIDTH 960
 #define WIN_HEIGHT 540
 
@@ -59,13 +61,13 @@ int main()
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
 		Shader fontShader{ "font" };
-		Texture fontTexture{ "Unnamed.png" };
+		Texture fontTexture{ "jbmnf_0.png" };
+		Font font{ "jbmnf.fnt", &fontShader, &fontTexture };
+	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Font font{ "Unnamed", &fontShader, &fontTexture };
-	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };

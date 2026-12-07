@@ -69,6 +69,7 @@ namespace Utils {
         fs::path path_;
 		ObjData parseObj() const;
 		FontData parseFont() const;
+		FontData parseFont2() const;
         std::string read() const;
 		bool isModified();
     };
