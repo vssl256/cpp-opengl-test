@@ -42,6 +42,6 @@ void main()
 	float f = dist * 0.1;
 	float fog = clamp( exp( -f ), 0.0, 1.0 );
 	vec3 finalResult = mix( vec3( 0.0, 0.0, 0.0 ), result, fog );
-    FragColor = vec4( finalResult, 1.0 );
+    FragColor = vec4( finalResult, tex.a );
 	//FragColor = vec4( normalize( Normal ) * 0.5 + 0.5, 1.0 );
 }

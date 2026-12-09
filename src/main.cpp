@@ -7,6 +7,7 @@
 #include "Renderer.h"
 #include "Camera.h"
 #include "Font.h"
+#include "debug.h"
 
 #include <iostream>
 #include <cmath>
@@ -61,36 +62,40 @@ int main()
         Window window{ "C++ GLFW Window", WIN_WIDTH, WIN_HEIGHT };
 
 		Shader fontShader{ "font" };
-		Texture fontTexture{ "jbmnf_0.png" };
-		Font font{ "jbmnf.fnt", &fontShader, &fontTexture };
-	   	Mesh textMesh{ &font, "Fucking slop v0.1" };
+		Texture fontTexture{ "test_0.tga" };
+		Font font{ "test.fnt", &fontShader, &fontTexture };
+	   	Mesh textMesh{ &font, "Fucking slop v0.1. im going to kill myself" };
 
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
+		Mesh mesh3{ "cub", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 
 		int timeLoc = shader.getUniformLocation( "time" );
 		int transLoc = shader.getUniformLocation( "transform" );
 
 		std::vector<Object> objects;
-		Object object{ &mesh1, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
-		Object object2{ &mesh2, vec3( 0.0f, -0.65f, 0.0f ), vec3( 1.0f ) };
+		Object object{ &mesh1, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
+		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
+		Object object3{ &mesh3, vec3( -5.06639e-07, 0.600263, 0.073902 ), vec3( 1.0f ) };
+
 		objects.insert( objects.end(), { object, object2 } );
 
 		std::vector<Object> uiObjects;
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
 		uiObjects.insert( uiObjects.end(), { text } );
 
-		Camera camera{ vec3( 0.0f, 0.0f, 3.0f ) };
+		Camera camera{ vec3( 0.0f, 0.65f, 3.0f ) };
 
 		Renderer renderer{ &camera, objects, uiObjects };
 
 		double currentTime = glfwGetTime();
 		double deltaTime{};
 		double timeElapsed{};
+		int frames{};
 		int fps{};
 
         while ( !window.shouldClose() ) {
@@ -110,16 +115,20 @@ int main()
 
             window.swapBuffers();
             Window::pollEvents();
+			frames++;
 			if ( timeElapsed > 1.0 ) {
-				fps = 1 / ( glfwGetTime() - currentTime );
-				window.rename( fps );
-				textMesh.reloadText( std::to_string( fps ) );
+				//fps = 1 / deltaTime / timeElapsed;
+				//window.rename( fps / timeElapsed );
+				fps = frames / timeElapsed;
+				textMesh.reloadText( std::to_string( fps ) + " fps" );
+				frames = 0;
 				timeElapsed = 0;
 			}
 			fontShader.recompile();
 			shader.recompile();
 			mesh1.reload();
 			mesh2.reload();
+			mesh3.reload();
 			deltaTime = glfwGetTime() - currentTime;
 			timeElapsed += deltaTime;
 			currentTime = glfwGetTime();

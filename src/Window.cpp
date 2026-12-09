@@ -53,8 +53,10 @@ namespace Engine {
 
 		glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 		glEnable( GL_DEPTH_TEST );
+
 		glEnable( GL_BLEND );
 		glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
+
 		glEnable( GL_CULL_FACE );
 		glLineWidth( 0.1f );
 		glPointSize( 2.0f );

@@ -49,6 +49,9 @@ add_executable(CppOpenGLTest src/main.cpp
 		src/Font.cpp
 		src/Font.h
 		src/stb.cpp
+		src/Physics.cpp
+		src/Physics.h
+		src/debug.h
 )
 
 target_link_libraries(CppOpenGLTest PRIVATE

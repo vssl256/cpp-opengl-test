@@ -47,6 +47,8 @@ namespace Engine {
 		void purgeBuffers();
 	public:
 		Shader* shader;
+		vec3 boundingBoxCenter;
+		vec3 size;
 		Mesh() = default;
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
 		Mesh( Font* font, const std::string& text ); 
