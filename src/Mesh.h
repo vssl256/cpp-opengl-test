@@ -37,12 +37,18 @@ namespace Engine {
 		unsigned int VBO_{};
 		unsigned int VAO_{};
 		unsigned int EBO_{};
+		unsigned int BBVBO_{};
+		unsigned int BBVAO_{};
+		unsigned int BBEBO_{};
+		vec3 min_{};
+		vec3 max_{};
 		void reloadVertexData_( const ObjData& obj );
 		void initVertexData_( const ObjData& obj );
 		void init_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices );
 		void loadTextMesh_( const std::string& text );
 		void initTextVertexData_( const std::vector<Quad>& quads );
 		void initText_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices );
+		void initBoundingBox_();
 
 		void purgeBuffers();
 	public:
@@ -53,6 +59,7 @@ namespace Engine {
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
 		Mesh( Font* font, const std::string& text ); 
 		void draw() const;
+		void drawBoundingBox() const;
 		void reload();
 		void reloadText( const std::string& text );
 	};

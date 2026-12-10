@@ -135,12 +135,7 @@ namespace Engine {
 
 		purgeBuffers();
 		ObjData objData = objFile_.parseObj();
-		reloadVertexData_( objData );
-	}
-
-	void Mesh::reloadVertexData_( const ObjData& obj )
-	{
-		initVertexData_( obj );
+		initVertexData_( objData );
 	}
 
 	void Mesh::initVertexData_( const ObjData& obj )
@@ -151,9 +146,8 @@ namespace Engine {
 		std::vector<ivec3> uniqueVertices;
 		std::map<ivec3, int, IVec3Comparator> uMap;
 
-		vec2 xMM = vec2( std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest() );
-		vec2 yMM = vec2( std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest() );
-		vec2 zMM = vec2( std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest() );
+		min_ = vec3( std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max() );
+		max_ = vec3( std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest() );
 
 		for ( const auto& face : obj.faces ) {
 			auto [ element, isUnique ] = uMap.try_emplace( face, uMap.size() );
@@ -165,14 +159,14 @@ namespace Engine {
 				const vec2& u 	= obj.uvs[ ui ];
 				const vec3& n	= obj.normals[ ni ];
 
-				if ( v.x < xMM.x ) xMM.x = v.x;
-				else if ( v.x > xMM.y ) xMM.y = v.x;
+				if ( v.x < min_.x ) min_.x = v.x;
+				else if ( v.x > max_.x ) max_.x = v.x;
 
-				if ( v.y < yMM.x ) yMM.x = v.y;
-				else if ( v.y > yMM.y ) yMM.y = v.y;
+				if ( v.y < min_.y ) min_.y = v.y;
+				else if ( v.y > max_.y ) max_.y = v.y;
 
-				if ( v.z < zMM.x ) zMM.x = v.z;
-				else if ( v.z > zMM.y ) zMM.y = v.z;
+				if ( v.z < min_.z ) min_.z = v.z;
+				else if ( v.z > max_.z ) max_.z = v.z;
 
 				vertexData.insert( vertexData.end(), {
 					v.x, v.y, v.z,	u.s, -u.t,	n.x, n.y, n.z
@@ -184,14 +178,6 @@ namespace Engine {
 				indices.push_back( element->second );
 			}
 		}
-
-		float avgX = ( xMM.y + xMM.x ) / 2.0f;
-		float avgY = ( yMM.y + yMM.x ) / 2.0f;
-		float avgZ = ( zMM.y + zMM.x ) / 2.0f;
-
-		boundingBoxCenter 	= vec3( avgX, avgY, avgZ );
-		size				= vec3( xMM.y - xMM.x, yMM.y - yMM.x, zMM.y - zMM.x );
-
 		//std::cout << "Polygons: " << indices.size() / 3 << std::endl;
 		//std::cout << "Vertices: " << vertexData.size() / 8 << std::endl;
 		indicesSize_ = indices.size();
@@ -201,6 +187,8 @@ namespace Engine {
 		std::cout << "Size:\n";
 		debug::print_vec3( size );
 		std::cout << '\n';
+
+		initBoundingBox_();
 
 		init_( vertexData, indices );
 	}
@@ -235,9 +223,57 @@ namespace Engine {
 		glDeleteBuffers( 1, &EBO_ );
 	}
 
+	void Mesh::initBoundingBox_()
+	{
+		std::vector<float> vertexData{
+			min_.x, max_.y, max_.z,
+			max_.x, max_.y, max_.z,
+			max_.x, max_.y, min_.z,
+			min_.x, max_.y, min_.z,
+
+			min_.x, min_.y, max_.z,
+			max_.x, min_.y, max_.z,
+			max_.x, min_.y, min_.z,
+			min_.x, min_.y, min_.z
+		};
+		std::vector<unsigned int> indices{
+			0, 1,	1, 2,	2, 3,	3, 0,
+			4, 5,	5, 6,	6, 7,	7, 4,
+			0, 4,	1, 5,	2, 6,	3, 7
+		};
+		
+	    glGenBuffers( 1, &BBVBO_ );
+	    glBindBuffer( GL_ARRAY_BUFFER, BBVBO_ );
+	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
+
+	    glGenVertexArrays( 1, &BBVAO_ );
+	    glBindVertexArray( BBVAO_ );
+
+	    glGenBuffers( 1, &BBEBO_ );
+	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, BBEBO_ );
+	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
+
+	    glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof( float ), ( void* )( nullptr ) );
+	    glEnableVertexAttribArray( 0 );
+
+		//glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void* )( 3 * sizeof( float ) ) );
+		//glEnableVertexAttribArray( 1 );
+
+		//glVertexAttribPointer( 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void*)( 5 * sizeof( float ) ) );
+		//glEnableVertexAttribArray( 2 );
+	}
+
+	void Mesh::drawBoundingBox() const
+	{
+		glActiveTexture( GL_TEXTURE0 );
+		glBindTexture( GL_TEXTURE_2D, texture_->texture );
+		glBindVertexArray( BBVAO_ );
+
+		glDrawElements( GL_LINES, 24, GL_UNSIGNED_INT, nullptr );
+	}
+
     void Mesh::draw() const
 	{
-	    glUseProgram( shader->shaderProgram );
 		glActiveTexture( GL_TEXTURE0 );
 		glBindTexture( GL_TEXTURE_2D, texture_->texture );
         glBindVertexArray( VAO_ );

@@ -31,6 +31,7 @@ namespace Engine {
 			o.mesh->shader->setUniform3fv( o.mesh->shader->getUniformLocation( "viewPos" ), camera_->getPosition() );
 ;
 			o.mesh->draw();
+			o.mesh->drawBoundingBox();
 		}
 	}
 
