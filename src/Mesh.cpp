@@ -146,8 +146,8 @@ namespace Engine {
 		std::vector<ivec3> uniqueVertices;
 		std::map<ivec3, int, IVec3Comparator> uMap;
 
-		min_ = vec3( std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max() );
-		max_ = vec3( std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest() );
+		vec3 min = vec3( std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max() );
+		vec3 max = vec3( std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest() );
 
 		for ( const auto& face : obj.faces ) {
 			auto [ element, isUnique ] = uMap.try_emplace( face, uMap.size() );
@@ -159,14 +159,14 @@ namespace Engine {
 				const vec2& u 	= obj.uvs[ ui ];
 				const vec3& n	= obj.normals[ ni ];
 
-				if ( v.x < min_.x ) min_.x = v.x;
-				else if ( v.x > max_.x ) max_.x = v.x;
+				if ( v.x < min.x ) min.x = v.x;
+				else if ( v.x > max.x ) max.x = v.x;
 
-				if ( v.y < min_.y ) min_.y = v.y;
-				else if ( v.y > max_.y ) max_.y = v.y;
+				if ( v.y < min.y ) min.y = v.y;
+				else if ( v.y > max.y ) max.y = v.y;
 
-				if ( v.z < min_.z ) min_.z = v.z;
-				else if ( v.z > max_.z ) max_.z = v.z;
+				if ( v.z < min.z ) min.z = v.z;
+				else if ( v.z > max.z ) max.z = v.z;
 
 				vertexData.insert( vertexData.end(), {
 					v.x, v.y, v.z,	u.s, -u.t,	n.x, n.y, n.z
@@ -182,12 +182,7 @@ namespace Engine {
 		//std::cout << "Vertices: " << vertexData.size() / 8 << std::endl;
 		indicesSize_ = indices.size();
 
-		std::cout << "Center:\n";
-		debug::print_vec3( boundingBoxCenter );
-		std::cout << "Size:\n";
-		debug::print_vec3( size );
-		std::cout << '\n';
-
+		bb = { min, max };
 		initBoundingBox_();
 
 		init_( vertexData, indices );
@@ -225,16 +220,18 @@ namespace Engine {
 
 	void Mesh::initBoundingBox_()
 	{
+		const vec3& min = bb.min;
+		const vec3& max = bb.max;
 		std::vector<float> vertexData{
-			min_.x, max_.y, max_.z,
-			max_.x, max_.y, max_.z,
-			max_.x, max_.y, min_.z,
-			min_.x, max_.y, min_.z,
+			min.x, max.y, max.z,
+			max.x, max.y, max.z,
+			max.x, max.y, min.z,
+			min.x, max.y, min.z,
 
-			min_.x, min_.y, max_.z,
-			max_.x, min_.y, max_.z,
-			max_.x, min_.y, min_.z,
-			min_.x, min_.y, min_.z
+			min.x, min.y, max.z,
+			max.x, min.y, max.z,
+			max.x, min.y, min.z,
+			min.x, min.y, min.z
 		};
 		std::vector<unsigned int> indices{
 			0, 1,	1, 2,	2, 3,	3, 0,
@@ -242,15 +239,15 @@ namespace Engine {
 			0, 4,	1, 5,	2, 6,	3, 7
 		};
 		
-	    glGenBuffers( 1, &BBVBO_ );
-	    glBindBuffer( GL_ARRAY_BUFFER, BBVBO_ );
+	    glGenBuffers( 1, &bb.VBO );
+	    glBindBuffer( GL_ARRAY_BUFFER, bb.VBO );
 	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
 
-	    glGenVertexArrays( 1, &BBVAO_ );
-	    glBindVertexArray( BBVAO_ );
+	    glGenVertexArrays( 1, &bb.VAO );
+	    glBindVertexArray( bb.VAO );
 
-	    glGenBuffers( 1, &BBEBO_ );
-	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, BBEBO_ );
+	    glGenBuffers( 1, &bb.EBO );
+	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, bb.EBO );
 	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
 
 	    glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof( float ), ( void* )( nullptr ) );
@@ -267,7 +264,7 @@ namespace Engine {
 	{
 		glActiveTexture( GL_TEXTURE0 );
 		glBindTexture( GL_TEXTURE_2D, texture_->texture );
-		glBindVertexArray( BBVAO_ );
+		glBindVertexArray( bb.VAO );
 
 		glDrawElements( GL_LINES, 24, GL_UNSIGNED_INT, nullptr );
 	}

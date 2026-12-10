@@ -25,6 +25,14 @@ struct Quad {
 	vec2 uvs		[ 4 ];
 };
 
+struct BoundingBox {
+	vec3 min;
+	vec3 max;
+	unsigned int VBO{};
+	unsigned int VAO{};
+	unsigned int EBO{};
+};
+
 namespace Engine {
 	class Mesh {
         const char* modelPath_{ "assets/models/" };
@@ -37,11 +45,6 @@ namespace Engine {
 		unsigned int VBO_{};
 		unsigned int VAO_{};
 		unsigned int EBO_{};
-		unsigned int BBVBO_{};
-		unsigned int BBVAO_{};
-		unsigned int BBEBO_{};
-		vec3 min_{};
-		vec3 max_{};
 		void reloadVertexData_( const ObjData& obj );
 		void initVertexData_( const ObjData& obj );
 		void init_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices );
@@ -53,8 +56,7 @@ namespace Engine {
 		void purgeBuffers();
 	public:
 		Shader* shader;
-		vec3 boundingBoxCenter;
-		vec3 size;
+		BoundingBox bb;
 		Mesh() = default;
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
 		Mesh( Font* font, const std::string& text ); 
