@@ -73,6 +73,9 @@ int main()
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		Mesh mesh3{ "cub", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
+		
+		debug::print_vec3( mesh2.bb.getCenter() );
+		debug::print_vec3( mesh2.bb.getHalfExtents() );
 
 		int timeLoc = shader.getUniformLocation( "time" );
 		int transLoc = shader.getUniformLocation( "transform" );

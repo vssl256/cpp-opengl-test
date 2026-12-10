@@ -13,6 +13,11 @@ class debug {
 			std::cout << "hello from dbug" << std::endl;
 		}
 
+		static void print_vec3( vec3 v )
+		{
+			printf( "x: %f\ty: %f\tz: %f\n", v.x, v.y, v.z );
+		}
+
 		static void print_vec3( vec3& v )
 		{
 			printf( "x: %f\ty: %f\tz: %f\n", v.x, v.y, v.z );

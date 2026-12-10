@@ -31,6 +31,14 @@ struct BoundingBox {
 	unsigned int VBO{};
 	unsigned int VAO{};
 	unsigned int EBO{};
+
+	vec3 getCenter() const {
+		return ( min + max ) * 0.5f;
+	}
+
+	vec3 getHalfExtents() const {
+		return ( max - min ) * 0.5f;
+	}
 };
 
 namespace Engine {

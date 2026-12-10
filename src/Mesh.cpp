@@ -190,14 +190,17 @@ namespace Engine {
 
     void Mesh::init_( const std::vector<float>& vertexData, const std::vector<unsigned int>& indices )
 	{
-	    glGenBuffers( 1, &VBO_ );
-	    glBindBuffer( GL_ARRAY_BUFFER, VBO_ );
-	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
+		if ( !VBO_ ) {
+			glGenBuffers( 1, &VBO_ );
+			glGenVertexArrays( 1, &VAO_ );
+			glGenBuffers( 1, &EBO_ );
+		}
 
-	    glGenVertexArrays( 1, &VAO_ );
 	    glBindVertexArray( VAO_ );
 
-	    glGenBuffers( 1, &EBO_ );
+		glBindBuffer( GL_ARRAY_BUFFER, VBO_ );
+		glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
+
 	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, EBO_ );
 	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
 
@@ -252,12 +255,6 @@ namespace Engine {
 
 	    glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof( float ), ( void* )( nullptr ) );
 	    glEnableVertexAttribArray( 0 );
-
-		//glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void* )( 3 * sizeof( float ) ) );
-		//glEnableVertexAttribArray( 1 );
-
-		//glVertexAttribPointer( 2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof( float ), ( void*)( 5 * sizeof( float ) ) );
-		//glEnableVertexAttribArray( 2 );
 	}
 
 	void Mesh::drawBoundingBox() const
