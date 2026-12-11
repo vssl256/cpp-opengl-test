@@ -14,8 +14,11 @@ namespace Engine {
 
 	void Object::updatePosition( vec3 newPos )
 	{
-		if ( pos == newPos ) return;
 		pos = newPos;
+	}
+
+	void Object::updateModel()
+	{
 		model_ = translate( model_, pos );
 	}
 

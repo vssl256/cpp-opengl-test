@@ -3,17 +3,18 @@
 #include "Camera.h"
 
 #include <vector>
+#include <iostream>
+#include <functional>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <iostream>
 
 #include <GLFW/glfw3.h>
 
 namespace Engine {
-	Renderer::Renderer( Camera* camera, std::vector<Object>& objects ) :
+	Renderer::Renderer( Camera* camera, std::vector<std::reference_wrapper<Object>> objects ) :
 	camera_( camera ), objects_( objects )
 	{
-		for ( auto o : objects_ ) {
+		for ( Object& o : objects_ ) {
 			switch ( o.type ) {
 				case Type::STATIC:
 					staticObjects_.push_back( o );
@@ -47,8 +48,8 @@ namespace Engine {
 			o.mesh->drawBoundingBox();
 		}
 
-		for ( auto o : dynamicObjects_ ) {
-			o.updatePosition( vec3( 0, ( sin( glfwGetTime() ) + 1 ) * 0.2, 0 ) );
+		for ( Object& o : dynamicObjects_ ) {
+			o.updateModel();
 			auto model = o.getModel();
 			//model = rotate( model, ( float )glfwGetTime(), vec3( 0.0f, 1.0f, 0.0f ) );
 			mat4 mvp = projectionView * model;

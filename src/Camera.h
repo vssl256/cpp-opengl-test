@@ -12,7 +12,7 @@ namespace Engine {
 		vec3 front_{ 0.0f, 0.0f, -1.0f };
 		vec3 position_;
 		float pitch_{};
-		float yaw_{};
+		float yaw_{ -90.0f };
 		float sensitivity{ 0.01f };
 		void init_();
 	public:

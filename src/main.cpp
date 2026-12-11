@@ -12,6 +12,7 @@
 #include <iostream>
 #include <cmath>
 #include <vector>
+#include <functional>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glad/glad.h>
@@ -78,13 +79,15 @@ int main()
 		int timeLoc = shader.getUniformLocation( "time" );
 		int transLoc = shader.getUniformLocation( "transform" );
 
-		std::vector<Object> objects;
+		std::vector<std::reference_wrapper<Object>> objects;
 		Object object{ &mesh1, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
 		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::STATIC };
 		Object object3{ &mesh3, vec3( mesh2.bb.getCenter() ), vec3( 1.0f ), Type::DYNAMIC };
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 
-		objects.insert( objects.end(), { object, object2, object3, text } );
+		objects.push_back( std::ref( object ) );
+
+		objects.insert( objects.end(), { object2, object3, text } );
 
 
 		Camera camera{ vec3( 0.0f, 0.65f, 3.0f ) };
@@ -102,6 +105,7 @@ int main()
 			camera.updateView( processInput( &window, &camera, deltaTime ) );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
+			objects[ 0 ].get().updatePosition( vec3( 0, ( sin( glfwGetTime() ) + 1 ) * 0.2, 0 ) );
             Window::clear();
 			
 			glEnable( GL_DEPTH_TEST );
