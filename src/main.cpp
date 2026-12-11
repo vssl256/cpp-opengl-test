@@ -69,31 +69,27 @@ int main()
 		Texture texture{ "real-penger.png" };
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
-		Mesh mesh1{ "penger", &shader, &texture };
+		Shader psx{ "c" };
+		Mesh mesh1{ "penger", &psx, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
-		Mesh mesh3{ "cub", &shader, &texture2 };
+		Mesh mesh3{ "cub", &psx, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 		
-		debug::print_vec3( mesh2.bb.getCenter() );
-		debug::print_vec3( mesh2.bb.getHalfExtents() );
-
 		int timeLoc = shader.getUniformLocation( "time" );
 		int transLoc = shader.getUniformLocation( "transform" );
 
 		std::vector<Object> objects;
-		Object object{ &mesh1, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
-		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
-		Object object3{ &mesh3, vec3( -5.06639e-07, 0.600263, 0.073902 ), vec3( 1.0f ) };
+		Object object{ &mesh1, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
+		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::STATIC };
+		Object object3{ &mesh3, vec3( mesh2.bb.getCenter() ), vec3( 1.0f ), Type::DYNAMIC };
+		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 
-		objects.insert( objects.end(), { object, object2 } );
+		objects.insert( objects.end(), { object, object2, object3, text } );
 
-		std::vector<Object> uiObjects;
-		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ) };
-		uiObjects.insert( uiObjects.end(), { text } );
 
 		Camera camera{ vec3( 0.0f, 0.65f, 3.0f ) };
 
-		Renderer renderer{ &camera, objects, uiObjects };
+		Renderer renderer{ &camera, objects };
 
 		double currentTime = glfwGetTime();
 		double deltaTime{};
@@ -129,6 +125,7 @@ int main()
 			}
 			fontShader.recompile();
 			shader.recompile();
+			psx.recompile();
 			mesh1.reload();
 			mesh2.reload();
 			mesh3.reload();

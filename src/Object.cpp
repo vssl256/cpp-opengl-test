@@ -5,14 +5,22 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace Engine {
-	Object::Object( Mesh* mesh, vec3 pos, vec3 s ) :
-	mesh( mesh )
+	Object::Object( Mesh* mesh, vec3 pos, vec3 s, Type type ) :
+	mesh( mesh ), type( type )
 	{
 		model_ = translate( model_, pos );
 		model_ = scale( model_, s );
 	}
 
-	mat4 Object::getModel() const {
+	void Object::updatePosition( vec3 newPos )
+	{
+		if ( pos == newPos ) return;
+		pos = newPos;
+		model_ = translate( model_, pos );
+	}
+
+	mat4 Object::getModel() const
+	{
 		return model_;
 	}
 }

@@ -2,7 +2,7 @@
 
 out vec4 FragColor;
 
-in vec2 TexCoord;
+in vec2 UV;
 in vec3 Normal;
 in vec3 FragPos;
 
@@ -33,7 +33,7 @@ void main()
 	if ( diff <= 0.0 ) spec = 0.0;
 	float dist = length( FragPos - viewPos );
 	vec3 specular = specularStrength * spec * lightColor;
-	vec4 tex = texture( texture1, TexCoord );
+	vec4 tex = texture( texture1, UV );
 	//tex = vec4( 1.0, 0.0, 1.0, 1.0 );
 
 

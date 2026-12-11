@@ -9,11 +9,13 @@
 using namespace glm;
 namespace Engine {
 	class Renderer {
-		std::vector<Object> objects_;
-		std::vector<Object>& uiObjects_;
+		std::vector<Object>& objects_;
+		std::vector<Object> dynamicObjects_;
+		std::vector<Object> staticObjects_;
+		std::vector<Object> uiObjects_;
 		Camera* camera_;
 	public:
-		Renderer( Camera* camera, std::vector<Object> objects, std::vector<Object>& uiObjects );
+		Renderer( Camera* camera, std::vector<Object>& objects );
 		void render();
 		void renderUI();
 	};
