@@ -18,11 +18,6 @@ class debug {
 			printf( "x: %f\ty: %f\tz: %f\n", v.x, v.y, v.z );
 		}
 
-		static void print_vec3( vec3& v )
-		{
-			printf( "x: %f\ty: %f\tz: %f\n", v.x, v.y, v.z );
-		}
-
 		static void print_ivec3( ivec3& v )
 		{
 			printf( "x: %i\ty: %i\tz: %i\n", v.x, v.y, v.z );

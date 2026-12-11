@@ -105,7 +105,7 @@ int main()
 			camera.updateView( processInput( &window, &camera, deltaTime ) );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
-			objects[ 0 ].get().updatePosition( vec3( 0, ( sin( glfwGetTime() ) + 1 ) * 0.2, 0 ) );
+			object.updatePosition( vec3( 0, ( sin( glfwGetTime() ) + 1 ) * 0.2, 0 ) );
             Window::clear();
 			
 			glEnable( GL_DEPTH_TEST );

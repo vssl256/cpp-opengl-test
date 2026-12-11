@@ -17,13 +17,13 @@ namespace Engine {
 		for ( Object& o : objects_ ) {
 			switch ( o.type ) {
 				case Type::STATIC:
-					staticObjects_.push_back( o );
+					staticObjects_.push_back( std::ref( o ) );
 					break;
 				case Type::DYNAMIC:
-					dynamicObjects_.push_back( o );
+					dynamicObjects_.push_back( std::ref( o ) );
 					break;
 				case Type::UI:
-					uiObjects_.push_back( o );
+					uiObjects_.push_back( std::ref( o ) );
 					break;
 				default:
 					std::cerr << "Unknown object type: " << ( int )o.type << std::endl;
@@ -34,7 +34,7 @@ namespace Engine {
 	void Renderer::render()
 	{	
 		mat4 projectionView = camera_->getProjection() * camera_->getView();
-		for ( auto o : staticObjects_ ) {
+		for ( Object& o : staticObjects_ ) {
 			auto model = o.getModel();
 			mat4 mvp = projectionView * model;
 
@@ -68,7 +68,7 @@ namespace Engine {
 	void Renderer::renderUI()
 	{
 		mat4 projectionView = camera_->getOrtho();
-		for ( auto o : uiObjects_ ) {
+		for ( Object& o : uiObjects_ ) {
 			auto model = o.getModel();
 			mat4 mvp = projectionView * model;
 
