@@ -14,6 +14,9 @@ struct ObjData {
 	std::vector<vec3> normals;
 	std::vector<vec2> uvs;
 	std::vector<ivec3> faces;
+	bool isEmpty() {
+		return !vertices.size();
+	}
 };
 
 struct Common {

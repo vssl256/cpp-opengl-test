@@ -17,7 +17,7 @@
 
 namespace Engine {
 	Mesh::Mesh( const std::string& name, Shader* shader, Texture* texture ) :
-   	shader( shader ), texture_( texture )
+   	shader( shader ), texture( texture )
 	{
 		objFile_ = Utils::File( modelPath_, ( name + ".obj" ).c_str() );
 		ObjData objData = objFile_.parseObj();
@@ -33,7 +33,7 @@ namespace Engine {
 	Mesh::Mesh( Font* font, const std::string& text ) :
 	font_( font )
 	{
-		texture_ = font_->texture;
+		texture = font_->texture;
 		shader = font_->shader;
 		loadTextMesh_( text );
 	}
@@ -129,12 +129,13 @@ namespace Engine {
 
 	void Mesh::reload()
 	{
-		texture_->reload();
+		texture->reload();
 		if ( !objFile_.isModified() ) return;
 		std::cout << "Reloading Mesh..." << std::endl;
 
 		purgeBuffers();
 		ObjData objData = objFile_.parseObj();
+		if ( objData.isEmpty() ) { return; }
 		initVertexData_( objData );
 	}
 
@@ -241,15 +242,18 @@ namespace Engine {
 			4, 5,	5, 6,	6, 7,	7, 4,
 			0, 4,	1, 5,	2, 6,	3, 7
 		};
+
+		if ( !bb.VBO ) {
+			glGenBuffers( 1, &bb.VBO );
+			glGenVertexArrays( 1, &bb.VAO );
+			glGenBuffers( 1, &bb.EBO );
+		}
+
+	    glBindVertexArray( bb.VAO );
 		
-	    glGenBuffers( 1, &bb.VBO );
 	    glBindBuffer( GL_ARRAY_BUFFER, bb.VBO );
 	    glBufferData( GL_ARRAY_BUFFER, vertexData.size() * sizeof( float ), vertexData.data(), GL_STATIC_DRAW );
 
-	    glGenVertexArrays( 1, &bb.VAO );
-	    glBindVertexArray( bb.VAO );
-
-	    glGenBuffers( 1, &bb.EBO );
 	    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, bb.EBO );
 	    glBufferData( GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof( unsigned int ), indices.data(), GL_STATIC_DRAW );
 
@@ -260,7 +264,7 @@ namespace Engine {
 	void Mesh::drawBoundingBox() const
 	{
 		glActiveTexture( GL_TEXTURE0 );
-		glBindTexture( GL_TEXTURE_2D, texture_->texture );
+		glBindTexture( GL_TEXTURE_2D, texture->texture );
 		glBindVertexArray( bb.VAO );
 
 		glDrawElements( GL_LINES, 24, GL_UNSIGNED_INT, nullptr );
@@ -269,7 +273,7 @@ namespace Engine {
     void Mesh::draw() const
 	{
 		glActiveTexture( GL_TEXTURE0 );
-		glBindTexture( GL_TEXTURE_2D, texture_->texture );
+		glBindTexture( GL_TEXTURE_2D, texture->texture );
         glBindVertexArray( VAO_ );
 
 	    glDrawElements( GL_TRIANGLES, indicesSize_, GL_UNSIGNED_INT, nullptr );

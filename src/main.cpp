@@ -78,7 +78,7 @@ int main()
 		Shader psx{ "c" };
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
-		Mesh mesh3{ "cub", &shader, &texture2 };
+		Mesh mesh3{ "cub", &psx, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 		
 		int timeLoc = shader.getUniformLocation( "time" );
@@ -126,12 +126,7 @@ int main()
 				window.rename( std::to_string( timer.getDeltaTime() * 1000 ) + " ms" );
 				textMesh.reloadText( std::to_string( timer.getFPS() ) + " fps" );
 			}
-			fontShader.recompile();
-			shader.recompile();
-			psx.recompile();
-			mesh1.reload();
-			mesh2.reload();
-			mesh3.reload();
+			scene.reload();
 
 			timer.end();
         }

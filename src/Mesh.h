@@ -44,7 +44,6 @@ struct BoundingBox {
 namespace Engine {
 	class Mesh {
         const char* modelPath_{ "assets/models/" };
-		Texture* texture_;
 		std::size_t indicesSize_{};
 		std::size_t vertexDataSize_{};
 		Utils::File objFile_;
@@ -63,6 +62,7 @@ namespace Engine {
 
 		void purgeBuffers();
 	public:
+		Texture* texture;
 		Shader* shader;
 		BoundingBox bb;
 		Mesh() = default;
