@@ -30,8 +30,6 @@ add_executable(CppOpenGLTest src/main.cpp
         src/Window.h
         src/Shader.cpp
         src/Shader.h
-        src/Utils/File.cpp
-        src/Utils/File.h
         src/Quad.cpp
         src/Quad.h
         src/Texture.cpp
@@ -48,10 +46,19 @@ add_executable(CppOpenGLTest src/main.cpp
 		src/Camera.h
 		src/Font.cpp
 		src/Font.h
-		src/stb.cpp
 		src/Physics.cpp
 		src/Physics.h
+		src/Player.cpp
+		src/Player.h
+
+		src/Utils/File.cpp
+		src/Utils/File.h
+		src/Utils/Timer.cpp
+		src/Utils/Timer.h
+		
 		src/debug.h
+
+		src/stb.cpp
 )
 
 target_link_libraries(CppOpenGLTest PRIVATE

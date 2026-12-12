@@ -9,13 +9,13 @@
 
 namespace Engine {
 	Camera::Camera( vec3 position ) :
-   	position_( position )
+   	pos( position )
 	{
 		init_();
 	}
 
 	void Camera::init_() {
-		view_ = lookAt( position_, position_ + front_, up_ );
+		view_ = lookAt( pos, pos + front_, up_ );
 		projection_ = perspective( radians( 70.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
 		ortho_ = ortho( 0.0f, 800.0f, 600.0f, 0.0f, -1.0f, 1.0f );
 	}
@@ -30,19 +30,19 @@ namespace Engine {
 
 	void Camera::move( vec3 to ) {
 		//view_ = translate( view_, to );
-		position_ += to;
-		view_ = lookAt( position_, position_ + front_, up_ );
+		pos += to;
+		view_ = lookAt( pos, pos + front_, up_ );
 	}
 
 	void Camera::setPos( vec3 pos )
 	{
-		position_ = pos;
+		pos = pos;
 		view_[ 3 ] = vec4( pos, 1.0f );
 	}
 
 	void Camera::updateView( vec3 positionOffset ) {
-		position_ += positionOffset;
-		view_ = lookAt( position_, position_ + front_, up_ );
+		pos += positionOffset;
+		view_ = lookAt( pos, pos + front_, up_ );
 	}
 
 	void Camera::rotate( vec2 cursorOffset ) {
@@ -65,7 +65,7 @@ namespace Engine {
 
 	const mat4& Camera::getView() { return view_; }
 
-	const vec3& Camera::getPosition() { return position_; }
+	const vec3& Camera::getPosition() { return pos; }
 
 	const vec3& Camera::getFront() { return front_; }
 

@@ -15,6 +15,6 @@ void main() {
     gl_Position = mvp * vec4( aPos, 1.0 );
 	UV = aUV;
 	FragPos = vec3( model * vec4( aPos, 1.0 ) );
-	//Normal = aNormal;
+	Normal = aNormal;
 	Normal = mat3( transpose( inverse( model ) ) ) * aNormal;
 }

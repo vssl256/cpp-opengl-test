@@ -1,5 +1,9 @@
 #pragma once
 
+#include "Object.h"
+#include "Player.h"
+
+#include <vector>
 #include <glm/glm.hpp>
 
 using namespace glm;
@@ -10,9 +14,11 @@ struct Box {
 
 namespace Engine {
 	class Physics {
-
+		std::vector<Object*> staticObjects_;
+		std::vector<Object*> dynamicObjects_;
+		Player* player_;
 	public:
-		Physics(  );
+		Physics( std::vector<Object*> objects, Player* player );
 		void step();
 	};
 }

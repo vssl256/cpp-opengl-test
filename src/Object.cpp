@@ -23,7 +23,7 @@ namespace Engine {
 		if ( model_[3] == vec4( pos, 1.0f ) ) return;
 		model_[3] = vec4( pos, 1.0f );
 	}
-
+	
 	mat4 Object::getModel() const
 	{
 		return model_;

@@ -47,7 +47,7 @@ namespace Engine {
 		bool isKeyPressed( int key );
 		static void pollEvents();
 		static void clear();
-		void rename( int title );
+		void rename( std::string title );
 		float getAspectRatio() const;
 		int getWidth() const;
 		int getHeight() const;

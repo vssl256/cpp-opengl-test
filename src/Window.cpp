@@ -93,9 +93,9 @@ namespace Engine {
 		std::cout << platform << '\n';
 	}
 
-	void Window::rename( int title )
+	void Window::rename( std::string title )
 	{
-		std::string newTitle = title_ + ' ' + std::to_string( title );
+		std::string newTitle = title_ + ' ' + title;
 		glfwSetWindowTitle( window_, newTitle.c_str() );
 	}
 

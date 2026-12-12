@@ -10,7 +10,6 @@ namespace Engine {
 		mat4 view_{ 1.0f };
 		vec3 up_{ 0.0f, 1.0f, 0.0f };
 		vec3 front_{ 0.0f, 0.0f, -1.0f };
-		vec3 position_;
 		float pitch_{};
 		float yaw_{};
 		float sensitivity{ 0.01f };
@@ -23,6 +22,7 @@ namespace Engine {
 		void rotate( vec2 cursorOffset );
 		void updateProjection( float aspectRatio );
 		void updateOrtho( int width, int height );
+		vec3 pos;
 		const mat4& getProjection();
 		const mat4& getOrtho();
 		const mat4& getView();
