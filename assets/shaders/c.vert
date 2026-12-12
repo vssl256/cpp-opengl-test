@@ -21,7 +21,7 @@ void main() {
 	//	ndc = floor( ndc * uSnapGrid + 0.5 ) / uSnapGrid;
 	//	pos.xy = ndc * pos.w;
 	//}
-	int a = 1000;
+	int a = 100;
 	if ( pos.w > 0.0 )
 	pos.xy = floor( pos.xy / pos.w * a + 0.5 ) * pos.w / a;
 

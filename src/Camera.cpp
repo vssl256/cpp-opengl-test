@@ -34,6 +34,12 @@ namespace Engine {
 		view_ = lookAt( position_, position_ + front_, up_ );
 	}
 
+	void Camera::setPos( vec3 pos )
+	{
+		position_ = pos;
+		view_[ 3 ] = vec4( pos, 1.0f );
+	}
+
 	void Camera::updateView( vec3 positionOffset ) {
 		position_ += positionOffset;
 		view_ = lookAt( position_, position_ + front_, up_ );
@@ -47,9 +53,9 @@ namespace Engine {
 		pitch_ = std::clamp( pitch_, -89.0f, 89.0f );
 
 		vec3 direction{};
-		direction.x = cos( radians( yaw_ ) ) * cos( radians( pitch_ ) );
+		direction.x = sin( radians( yaw_ ) ) * cos( radians( pitch_ ) );
 		direction.y = sin( radians( pitch_ ) );
-		direction.z = sin( radians( yaw_ ) ) * cos( radians( pitch_ ) );
+		direction.z = -cos( radians( yaw_ ) ) * cos( radians( pitch_ ) );
 		front_		= normalize( direction );
 	}
 

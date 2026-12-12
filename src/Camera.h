@@ -12,12 +12,13 @@ namespace Engine {
 		vec3 front_{ 0.0f, 0.0f, -1.0f };
 		vec3 position_;
 		float pitch_{};
-		float yaw_{ -90.0f };
+		float yaw_{};
 		float sensitivity{ 0.01f };
 		void init_();
 	public:
 		Camera( vec3 position );
 		void move( vec3 to );
+		void setPos( vec3 pos );
 		void updateView( vec3 positionOffset );
 		void rotate( vec2 cursorOffset );
 		void updateProjection( float aspectRatio );

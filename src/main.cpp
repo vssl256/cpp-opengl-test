@@ -72,7 +72,7 @@ int main()
         Shader shader{ "a" };
 		Shader psx{ "c" };
 		Mesh mesh1{ "penger", &psx, &texture };
-		Mesh mesh2{ "platform", &shader, &texture2 };
+		Mesh mesh2{ "platform", &psx, &texture2 };
 		Mesh mesh3{ "cub", &psx, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 		
@@ -85,12 +85,10 @@ int main()
 		Object object3{ &mesh3, vec3( mesh2.bb.getCenter() ), vec3( 1.0f ), Type::DYNAMIC };
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 
-		objects.push_back( std::ref( object ) );
-
-		objects.insert( objects.end(), { object2, object3, text } );
+		objects.insert( objects.end(), { object, object2, object3, text } );
 
 
-		Camera camera{ vec3( 0.0f, 0.65f, 3.0f ) };
+		Camera camera{ vec3( 0.0f, 0.70f, 3.0f ) };
 
 		Renderer renderer{ &camera, objects };
 
@@ -102,10 +100,11 @@ int main()
 
         while ( !window.shouldClose() ) {
 			camera.rotate( window.getCursorOffset() );
+			camera.move( vec3( 0.0f, ( sin( glfwGetTime() * 2.0f ) ) * 0.0002f, 0.0f ) );
 			camera.updateView( processInput( &window, &camera, deltaTime ) );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
-			object.updatePosition( vec3( 0, ( sin( glfwGetTime() ) + 1 ) * 0.2, 0 ) );
+			object.updatePosition( vec3( 0, ( sin( glfwGetTime() ) + 1 ) * 0.2f, 0 ) );
             Window::clear();
 			
 			glEnable( GL_DEPTH_TEST );
