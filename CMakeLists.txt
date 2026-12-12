@@ -50,6 +50,8 @@ add_executable(CppOpenGLTest src/main.cpp
 		src/Physics.h
 		src/Player.cpp
 		src/Player.h
+		src/Scene.cpp
+		src/Scene.h
 
 		src/Utils/File.cpp
 		src/Utils/File.h

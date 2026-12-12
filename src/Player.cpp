@@ -5,8 +5,8 @@
 
 namespace Engine {
 	Player::Player( Camera* cam, vec3 pos ) :
-	cam_( cam ), pos( pos )
+	cam( cam ), pos( pos )
 	{
-		cam_->pos += pos;
+		cam->pos += pos;
 	}
 }

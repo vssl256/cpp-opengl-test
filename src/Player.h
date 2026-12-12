@@ -8,9 +8,9 @@
 using namespace glm;
 namespace Engine {
 	class Player {
-		Camera* cam_;
 	public:
 		Player( Camera* cam, vec3 pos );
+		Camera* cam;
 		vec3 pos;
 		BoundingBox bb;
 	};

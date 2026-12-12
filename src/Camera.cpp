@@ -17,11 +17,19 @@ namespace Engine {
 	void Camera::init_() {
 		view_ = lookAt( pos, pos + front_, up_ );
 		projection_ = perspective( radians( 70.0f ), 800.0f / 600.0f, 0.1f, 100.0f );
+		projectionView_ = projection_ * view_;
 		ortho_ = ortho( 0.0f, 800.0f, 600.0f, 0.0f, -1.0f, 1.0f );
 	}
 
 	void Camera::updateProjection( float aspectRatio ) {
 		projection_ = perspective( radians( 70.0f ), aspectRatio, 0.1f, 100.0f );
+		projectionView_ = projection_ * view_;
+	}
+
+	void Camera::updateView( vec3 positionOffset ) {
+		pos += positionOffset;
+		view_ = lookAt( pos, pos + front_, up_ );
+		projectionView_ = projection_ * view_;
 	}
 
 	void Camera::updateOrtho( int width, int height ) {
@@ -40,11 +48,6 @@ namespace Engine {
 		view_[ 3 ] = vec4( pos, 1.0f );
 	}
 
-	void Camera::updateView( vec3 positionOffset ) {
-		pos += positionOffset;
-		view_ = lookAt( pos, pos + front_, up_ );
-	}
-
 	void Camera::rotate( vec2 cursorOffset ) {
 		cursorOffset *= SENSITIVITY;
 		yaw_ 	+= cursorOffset.x;
@@ -59,17 +62,19 @@ namespace Engine {
 		front_		= normalize( direction );
 	}
 
-	const mat4& Camera::getProjection() { return projection_; }
+	const mat4& Camera::getProjectionView() const { return projectionView_; }
 
-	const mat4& Camera::getOrtho() { return ortho_; }
+	const mat4& Camera::getProjection() const { return projection_; }
 
-	const mat4& Camera::getView() { return view_; }
+	const mat4& Camera::getOrtho() const { return ortho_; }
 
-	const vec3& Camera::getPosition() { return pos; }
+	const mat4& Camera::getView() const { return view_; }
 
-	const vec3& Camera::getFront() { return front_; }
+	const vec3& Camera::getPosition() const { return pos; }
 
-	const vec3& Camera::getUp() { return up_; }
+	const vec3& Camera::getFront() const { return front_; }
+
+	const vec3& Camera::getUp() const { return up_; }
 
 	vec3 Camera::getRight() { return cross( getFront(), getUp() ); }
 }

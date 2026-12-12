@@ -8,6 +8,7 @@
 #include "Camera.h"
 #include "Font.h"
 #include "Physics.h"
+#include "Scene.h"
 
 #include "Utils/Timer.h"
 
@@ -94,10 +95,10 @@ int main()
 		Camera camera{ vec3( 0.0f, 0.70f, -0.5f ) };
 		Player player{ &camera, vec3( 0.0f, 0.0f, 3.0f ) };
 
+		Scene scene{ objects, &player };
 
-		Physics physics{ objects, &player };
-
-		Renderer renderer{ &camera, objects };
+		Renderer renderer{ scene };
+		Physics physics{ scene };
 
         while ( !window.shouldClose() ) {
 			timer.start();
