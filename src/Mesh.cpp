@@ -129,13 +129,12 @@ namespace Engine {
 
 	void Mesh::reload()
 	{
-		texture->reload();
 		if ( !objFile_.isModified() ) return;
 		std::cout << "Reloading Mesh..." << std::endl;
 
-		purgeBuffers();
 		ObjData objData = objFile_.parseObj();
 		if ( objData.isEmpty() ) { return; }
+
 		initVertexData_( objData );
 	}
 
