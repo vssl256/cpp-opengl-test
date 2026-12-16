@@ -23,6 +23,7 @@ namespace Engine {
 	void Texture::reload()
 	{
 		if ( !textureFile_.isModified() ) return;
+		std::cout << "Reloading texture..." << std::endl;
 		glDeleteTextures( 1, &texture );
 		loadTexture_();
 	}
@@ -34,6 +35,7 @@ namespace Engine {
 
 		if ( data == nullptr ) {
 			genMissingTexture_();
+			std::cout << "Failed to load texture: " << stbi_failure_reason() << ". Generated dummy texture" << std::endl;
 			return 1;
 		}
 
@@ -92,13 +94,13 @@ namespace Engine {
 					data[ step + 0 ] = 255;
 					data[ step + 1 ] = 0;
 					data[ step + 2 ] = 255;
-					data[ step + 3 ] = 0;
+					data[ step + 3 ] = 255;
 				}
 				else {
 					data[ step + 0 ] = 0; 
 					data[ step + 1 ] = 0;
 					data[ step + 2 ] = 0;
-					data[ step + 3 ] = 0;
+					data[ step + 3 ] = 255;
 				}
 			}
 		}

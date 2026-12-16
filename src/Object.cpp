@@ -13,7 +13,7 @@ namespace Engine {
 		model_ = scale( model_, s );
 	}
 
-	void Object::updatePosition( vec3 newPos )
+	void Object::setPosition( vec3 newPos )
 	{
 		pos = newPos;
 	}

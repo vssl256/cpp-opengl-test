@@ -76,9 +76,9 @@ int main()
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
 		Shader psx{ "c" };
-		Mesh mesh1{ "penger", &psx, &texture };
+		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
-		Mesh mesh3{ "cub", &psx, &texture2 };
+		Mesh mesh3{ "cub", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 		
 		int timeLoc = shader.getUniformLocation( "time" );
@@ -98,10 +98,16 @@ int main()
 		Scene scene{ objects, &player };
 
 		Renderer renderer{ scene };
-		Physics physics{ scene };
+		Physics physics{ scene, timer };
+
+		int tps = 20;
+
+		double accumulator{};
+		double fixedDt{ 1.0 / tps };
 
         while ( !window.shouldClose() ) {
 			timer.start();
+			accumulator += timer.getDeltaTime();
 			camera.rotate( window.getCursorOffset() );
 			//camera.move( vec3( 0.0f, ( sin( glfwGetTime() * 2.0f ) ) * 0.0002f, 0.0f ) );
 			camera.updateView( processInput( &window, &camera, timer.getDeltaTime() ) );
@@ -120,10 +126,17 @@ int main()
             window.swapBuffers();
             Window::pollEvents();
 
-			physics.step();
+			while ( accumulator >= fixedDt ) {
+				physics.step( fixedDt );
+				accumulator -= fixedDt;
+			}
+
+			if ( physics.getTicks() != 0 ) {
+				window.rename( std::to_string( physics.getTicks() ) + " tps" );
+			}
 
 			if ( timer.getElapsedTime() > 1.0 ) {
-				window.rename( std::to_string( timer.getDeltaTime() * 1000 ) + " ms" );
+				//window.rename( std::to_string( timer.getDeltaTime() * 1000 ) + " ms" );
 				textMesh.reloadText( std::to_string( timer.getFPS() ) + " fps" );
 			}
 			scene.reload();

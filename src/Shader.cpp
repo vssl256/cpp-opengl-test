@@ -39,9 +39,9 @@ namespace Engine {
 
 	void Shader::initUniformLocations_()
 	{
-		uniformLocations_.insert( { "mvp", getUniformLocation( "mvp" ) } );
-		uniformLocations_.insert( { "model", getUniformLocation( "model" ) } );
-		uniformLocations_.insert( { "viewPos", getUniformLocation( "viewPos" ) } );
+		uniformLocations_.insert_or_assign( "mvp", getUniformLocation( "mvp" ) );
+		uniformLocations_.insert_or_assign( "model", getUniformLocation( "model" ) );
+		uniformLocations_.insert_or_assign( "viewPos", getUniformLocation( "viewPos" ) );
 	}
 
 	void Shader::setUniform( const char* uName, mat4 value )
@@ -103,6 +103,7 @@ namespace Engine {
 		}
 	                                      
 	    glUseProgram( shaderProgram );
+		initUniformLocations_();
 		logCompile_( 0 );
 	    return; 
 	}

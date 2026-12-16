@@ -2,6 +2,7 @@
 
 #include "Utils/File.h"
 
+#include <string>
 #include <map>
 #include <glm/glm.hpp>
 
@@ -14,7 +15,7 @@ namespace Engine {
         unsigned int vertexShader_{};
         unsigned int fragmentShader_{};
 		int timeLocation_{};
-		std::map<const char*, int> uniformLocations_;
+		std::map<std::string, int> uniformLocations_;
         int init_();
         int link_();
 		void initUniformLocations_();
