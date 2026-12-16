@@ -21,6 +21,7 @@ namespace Engine {
 		Object( Mesh* mesh, vec3 pos, vec3 s, Type type );
 		mat4 getModel() const;
 		void updatePosition( vec3 newPos );
+		void move( vec3 v );
 		void updateModel();
 	};
 }

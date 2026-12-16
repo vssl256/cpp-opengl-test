@@ -76,7 +76,7 @@ int main()
 		Texture texture2{ "a.png" };
         Shader shader{ "a" };
 		Shader psx{ "c" };
-		Mesh mesh1{ "penger", &shader, &texture };
+		Mesh mesh1{ "penger", &psx, &texture };
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		Mesh mesh3{ "cub", &psx, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
@@ -85,7 +85,7 @@ int main()
 		int transLoc = shader.getUniformLocation( "transform" );
 
 		std::vector<Object*> objects;
-		Object object{ &mesh1, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
+		Object object{ &mesh1, vec3( 0.0f, 1.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
 		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::STATIC };
 		Object object3{ &mesh3, vec3( mesh2.bb.getCenter() ), vec3( 1.0f ), Type::DYNAMIC };
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };

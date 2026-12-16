@@ -18,6 +18,12 @@ namespace Engine {
 		pos = newPos;
 	}
 
+	void Object::move( vec3 v )
+	{
+		pos += v;
+		model_ = translate( model_, pos );
+	}
+
 	void Object::updateModel()
 	{
 		if ( model_[3] == vec4( pos, 1.0f ) ) return;
