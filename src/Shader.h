@@ -2,17 +2,19 @@
 
 #include "Utils/File.h"
 
+#include <map>
 #include <glm/glm.hpp>
 
 using namespace glm;
 namespace Engine {
     class Shader {
         const char* shaderPath_{ "assets/shaders/" };
-		Utils::File vsFile;
-		Utils::File fsFile;
+		Utils::File vsFile_;
+		Utils::File fsFile_;
         unsigned int vertexShader_{};
         unsigned int fragmentShader_{};
 		int timeLocation_{};
+		std::map<const char*, int> uniformLocations_;
         int init_();
         int link_();
 		void initUniformLocations_();
@@ -27,6 +29,8 @@ namespace Engine {
         explicit Shader( const std::string& name );
 		void use() const;
 		void recompile();
+		void setUniform( const char* uName, mat4 value );
+		void setUniform( const char* uName, vec3 value );
 		int getUniformLocation( const char* name );
 		void setUniform1f( int loc, float value );
 		void setUniform1i( const char* name, int value );

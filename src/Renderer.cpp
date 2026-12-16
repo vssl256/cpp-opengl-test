@@ -28,9 +28,9 @@ namespace Engine {
 
 			o->mesh->shader->use();
 
-			o->mesh->shader->setUniformMatrix4fv( o->mesh->shader->getUniformLocation( "mvp" ), mvp );
-			o->mesh->shader->setUniformMatrix4fv( o->mesh->shader->getUniformLocation( "model" ), model );
-			o->mesh->shader->setUniform3fv( o->mesh->shader->getUniformLocation( "viewPos" ), scene_.player->cam->getPosition() );
+			o->mesh->shader->setUniform( "mvp", mvp );
+			o->mesh->shader->setUniform( "model", model );
+			o->mesh->shader->setUniform( "viewPos", scene_.player->cam->getPosition() );
 ;
 			o->mesh->draw();
 			o->mesh->drawBoundingBox();
@@ -43,9 +43,9 @@ namespace Engine {
 
 			o->mesh->shader->use();
 
-			o->mesh->shader->setUniformMatrix4fv( o->mesh->shader->getUniformLocation( "mvp" ), mvp );
-			o->mesh->shader->setUniformMatrix4fv( o->mesh->shader->getUniformLocation( "model" ), model );
-			o->mesh->shader->setUniform3fv( o->mesh->shader->getUniformLocation( "viewPos" ), scene_.player->cam->getPosition() );
+			o->mesh->shader->setUniform( "mvp", mvp );
+			o->mesh->shader->setUniform( "model", model );
+			o->mesh->shader->setUniform( "viewPos", scene_.player->cam->getPosition() );
 ;
 			o->mesh->draw();
 			o->mesh->drawBoundingBox();
@@ -61,7 +61,7 @@ namespace Engine {
 
 			o->mesh->shader->use();
 
-			o->mesh->shader->setUniformMatrix4fv( o->mesh->shader->getUniformLocation( "mvp" ), mvp );
+			o->mesh->shader->setUniform( "mvp", mvp );
 
 			o->mesh->draw();
 		}

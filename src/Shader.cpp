@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <ostream>
+#include <map>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -12,8 +13,8 @@
 
 namespace Engine {
     Shader::Shader( const std::string& name ) {
-		vsFile = Utils::File( shaderPath_, ( name + ".vert" ).c_str() );
-		fsFile = Utils::File( shaderPath_, ( name + ".frag" ).c_str() );
+		vsFile_ = Utils::File( shaderPath_, ( name + ".vert" ).c_str() );
+		fsFile_ = Utils::File( shaderPath_, ( name + ".frag" ).c_str() );
         logCompile_( init_() );
     }
 
@@ -23,8 +24,8 @@ namespace Engine {
 
     int Shader::init_()
 	{
-        const int vsStatus = compile_( &vertexShader_, GL_VERTEX_SHADER, vsFile.read().c_str() );
-        const int fsStatus = compile_( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile.read().c_str() );
+        const int vsStatus = compile_( &vertexShader_, GL_VERTEX_SHADER, vsFile_.read().c_str() );
+        const int fsStatus = compile_( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile_.read().c_str() );
         if ( vsStatus + fsStatus != 0 ) {
             deleteShaders_();
             return 1;
@@ -32,12 +33,25 @@ namespace Engine {
         if ( link_() != 0 ) return -1;
 
         glUseProgram( shaderProgram );
+		initUniformLocations_();
         return 0;
     }
 
 	void Shader::initUniformLocations_()
 	{
+		uniformLocations_.insert( { "mvp", getUniformLocation( "mvp" ) } );
+		uniformLocations_.insert( { "model", getUniformLocation( "model" ) } );
+		uniformLocations_.insert( { "viewPos", getUniformLocation( "viewPos" ) } );
+	}
 
+	void Shader::setUniform( const char* uName, mat4 value )
+	{
+		setUniformMatrix4fv( uniformLocations_[ uName ], value );
+	}
+
+	void Shader::setUniform( const char* uName, vec3 value )
+	{
+		setUniform3fv( uniformLocations_[ uName ], value );
 	}
 
 	void Shader::setUniformMatrix4fv( int loc, mat4 value )
@@ -72,11 +86,11 @@ namespace Engine {
 
 	void Shader::recompile()
 	{
-		if ( !vsFile.isModified() && !fsFile.isModified() )	return;
+		if ( !vsFile_.isModified() && !fsFile_.isModified() )	return;
 	  	std::cout << "\nRecompiling...\n";
 
-		const int vsStatus = compile_( &vertexShader_, GL_VERTEX_SHADER, vsFile.read().c_str() );
-		const int fsStatus = compile_( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile.read().c_str() );
+		const int vsStatus = compile_( &vertexShader_, GL_VERTEX_SHADER, vsFile_.read().c_str() );
+		const int fsStatus = compile_( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile_.read().c_str() );
 
 		if ( vsStatus + fsStatus != 0 ) {
             deleteShaders_();

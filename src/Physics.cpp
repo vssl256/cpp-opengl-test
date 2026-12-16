@@ -28,9 +28,7 @@ namespace Engine {
 			d->move( vec3( 0, ( sin( glfwGetTime() ) ) * 0.004f, 0 ) );
 			vec3 maxPos = d->mesh->bb.max + d->pos;
 			vec3 minPos = d->mesh->bb.min + d->pos;
-			debug::print_vec3( maxPos );
 			if ( minPos.y < 0.0f ) {
-				std::cout << "fuckyo" << std::endl;
 				d->move( vec3( 0, -minPos.y, 0 ) );
 			}
 			for ( Object* s : scene_.staticObjects ) {
