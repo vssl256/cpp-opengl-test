@@ -21,7 +21,7 @@ namespace Engine {
 		vec2 cursorPos_{};
 		vec2 cursorOffset_{};
 		std::vector< bool > keys;
-		bool swapInterval_{ 1 };
+		int swapInterval_{ 1 };
 		bool isFullscreen_{ 0 };
 		bool isFirstFrame_{ 1 };
 		ivec2 windowSize_{};

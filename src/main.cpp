@@ -80,9 +80,6 @@ int main()
 		Mesh mesh2{ "platform", &shader, &texture2 };
 		Mesh mesh3{ "cub", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
-		
-		int timeLoc = shader.getUniformLocation( "time" );
-		int transLoc = shader.getUniformLocation( "transform" );
 
 		std::vector<Object*> objects;
 		Object object{ &mesh1, vec3( 0.0f, 1.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
@@ -100,10 +97,12 @@ int main()
 		Renderer renderer{ scene };
 		Physics physics{ scene, timer };
 
-		int tps = 20;
+		int tps = 60;
 
 		double accumulator{};
 		double fixedDt{ 1.0 / tps };
+
+		int steps{};
 
         while ( !window.shouldClose() ) {
 			timer.start();
@@ -129,15 +128,13 @@ int main()
 			while ( accumulator >= fixedDt ) {
 				physics.step( fixedDt );
 				accumulator -= fixedDt;
-			}
-
-			if ( physics.getTicks() != 0 ) {
-				window.rename( std::to_string( physics.getTicks() ) + " tps" );
+				steps++;
 			}
 
 			if ( timer.getElapsedTime() > 1.0 ) {
-				//window.rename( std::to_string( timer.getDeltaTime() * 1000 ) + " ms" );
+				window.rename( std::to_string( steps ) + " TPS" );
 				textMesh.reloadText( std::to_string( timer.getFPS() ) + " fps" );
+				steps = 0;
 			}
 			scene.reload();
 

@@ -17,10 +17,8 @@ namespace Engine {
 		Scene& scene_;
 		Utils::Timer& timer_;
 		Player* player_;
-		int ticks_{};
 	public:
 		Physics( Scene& scene, Utils::Timer& timer );
 		void step( const double& fixedDt );
-		const int& getTicks() const;
 	};
 }
