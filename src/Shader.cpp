@@ -14,32 +14,55 @@ namespace Engine {
     Shader::Shader( const std::string& name ) {
 		vsFile = Utils::File( shaderPath_, ( name + ".vert" ).c_str() );
 		fsFile = Utils::File( shaderPath_, ( name + ".frag" ).c_str() );
-        logCompile( init() );
+        logCompile_( init_() );
     }
 
     Shader::~Shader() {
         glDeleteProgram( shaderProgram );
     }
 
-    int Shader::init() {
-        const int vsStatus = compile( &vertexShader_, GL_VERTEX_SHADER, vsFile.read().c_str() );
-        const int fsStatus = compile( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile.read().c_str() );
+    int Shader::init_()
+	{
+        const int vsStatus = compile_( &vertexShader_, GL_VERTEX_SHADER, vsFile.read().c_str() );
+        const int fsStatus = compile_( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile.read().c_str() );
         if ( vsStatus + fsStatus != 0 ) {
-            deleteShaders();
+            deleteShaders_();
             return 1;
         }
-        if ( link() != 0 ) return -1;
+        if ( link_() != 0 ) return -1;
 
         glUseProgram( shaderProgram );
         return 0;
     }
 
-	void Shader::setUniformMatrix4fv( int loc, mat4 value ) {
+	void Shader::initUniformLocations_()
+	{
+
+	}
+
+	void Shader::setUniformMatrix4fv( int loc, mat4 value )
+	{
 		glUniformMatrix4fv( loc, 1, GL_FALSE, value_ptr( value ) );
 	}
 
-	void Shader::setUniform3fv( int loc, vec3 value ) {
+	void Shader::setUniform3fv( int loc, vec3 value )
+	{
 		glUniform3fv( loc, 1, value_ptr( value ) );
+	}
+
+	void Shader::setUniform1i( const char* name, int value )
+	{
+		glUniform1i( glGetUniformLocation( shaderProgram, name ), value );
+	}
+
+	void Shader::setUniform1f( int loc, float value )
+	{
+		glUniform1f( loc, value );
+	}
+
+	int Shader::getUniformLocation( const char* name )
+	{
+		return glGetUniformLocation( shaderProgram, name );
 	}
 
 	void Shader::use() const
@@ -47,69 +70,62 @@ namespace Engine {
 		glUseProgram( shaderProgram );
 	}
 
-	void Shader::setUniform1i( const char* name, int value ) {
-		glUniform1i( glGetUniformLocation( shaderProgram, name ), value );
-	}
-
-	void Shader::setUniform1f( int loc, float value ) {
-		glUniform1f( loc, value );
-	}
-
-	int Shader::getUniformLocation( const char* name ) {
-		return glGetUniformLocation( shaderProgram, name );
-	}
-
-	void Shader::recompile() {
+	void Shader::recompile()
+	{
 		if ( !vsFile.isModified() && !fsFile.isModified() )	return;
 	  	std::cout << "\nRecompiling...\n";
 
-		const int vsStatus = compile( &vertexShader_, GL_VERTEX_SHADER, vsFile.read().c_str() );
-		const int fsStatus = compile( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile.read().c_str() );
+		const int vsStatus = compile_( &vertexShader_, GL_VERTEX_SHADER, vsFile.read().c_str() );
+		const int fsStatus = compile_( &fragmentShader_, GL_FRAGMENT_SHADER, fsFile.read().c_str() );
 
 		if ( vsStatus + fsStatus != 0 ) {
-            deleteShaders();
-			logCompile( 1 );
+            deleteShaders_();
+			logCompile_( 1 );
             return;
 	    }
-	    if ( link() != 0 ) {
-			logCompile( -1 );
+	    if ( link_() != 0 ) {
+			logCompile_( -1 );
 			return;
 		}
 	                                      
 	    glUseProgram( shaderProgram );
-		logCompile( 0 );
+		logCompile_( 0 );
 	    return; 
 	}
 
-    int Shader::link() {
+    int Shader::link_()
+	{
         shaderProgram = glCreateProgram();
         glAttachShader( shaderProgram, vertexShader_ );
         glAttachShader( shaderProgram, fragmentShader_ );
         glLinkProgram( shaderProgram );
 
-        deleteShaders();
+        deleteShaders_();
 
-        if ( logProgram( &shaderProgram ) != 0 ) return -1;
+        if ( logProgram_( &shaderProgram ) != 0 ) return -1;
         return 0;
     }
 
-    void Shader::deleteShaders() const {
+    void Shader::deleteShaders_() const
+	{
         glDetachShader( shaderProgram, vertexShader_ );
         glDetachShader( shaderProgram, fragmentShader_ );
         glDeleteShader( vertexShader_ );
         glDeleteShader( fragmentShader_ );
     }
 
-    int Shader::compile( unsigned int *shader, const int type, const char *shaderSource ) {
+    int Shader::compile_( unsigned int *shader, const int type, const char *shaderSource )
+	{
         *shader = glCreateShader( type );
 
         glShaderSource( *shader, 1, &shaderSource, nullptr );
         glCompileShader( *shader );
 
-        return logShader( shader, type );
+        return logShader_( shader, type );
     }
 
-    void Shader::logCompile( const int status ) {
+    void Shader::logCompile_( const int status )
+	{
         switch ( status ) {
             case 0: std::clog << "Program linkage SUCCESS\n"; break;
             case 1: std::cerr << "Shader compilation FAILED" << std::endl; break;
@@ -118,7 +134,8 @@ namespace Engine {
         }
     }
 
-    int Shader::logShader( const unsigned int *shader, const int type ) {
+    int Shader::logShader_( const unsigned int *shader, const int type )
+	{
         int success;
 
         glGetShaderiv( *shader, GL_COMPILE_STATUS, &success );
@@ -132,7 +149,8 @@ namespace Engine {
         return 1;
     }
 
-    int Shader::logProgram( const unsigned int *program ) {
+    int Shader::logProgram_( const unsigned int *program )
+	{
         int success;
 
         glGetProgramiv( *program, GL_LINK_STATUS, &success );
