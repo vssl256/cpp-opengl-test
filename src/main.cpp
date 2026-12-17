@@ -82,7 +82,7 @@ int main()
 		//Mesh mesh2{ "output", &shader, &texture2 };
 
 		std::vector<Object*> objects;
-		Object object{ &mesh1, vec3( 0.0f, 1.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
+		Object object{ &mesh1, vec3( 0.0f, -0.3f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
 		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::STATIC };
 		Object object3{ &mesh3, vec3( mesh2.bb.getCenter() ), vec3( 1.0f ), Type::DYNAMIC };
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
@@ -97,7 +97,7 @@ int main()
 		Renderer renderer{ scene };
 		Physics physics{ scene, timer };
 
-		int tps = 60;
+		int tps = 180;
 
 		double accumulator{};
 		double fixedDt{ 1.0 / tps };
