@@ -31,6 +31,7 @@ namespace Engine {
 			o->mesh->shader->setUniform( "mvp", mvp );
 			o->mesh->shader->setUniform( "model", model );
 			o->mesh->shader->setUniform( "viewPos", scene_.player->cam->getPosition() );
+			o->mesh->shader->setUniform( "color", o->mesh->color );
 ;
 			o->mesh->draw();
 			o->mesh->drawBoundingBox();
@@ -46,6 +47,7 @@ namespace Engine {
 			o->mesh->shader->setUniform( "mvp", mvp );
 			o->mesh->shader->setUniform( "model", model );
 			o->mesh->shader->setUniform( "viewPos", scene_.player->cam->getPosition() );
+			o->mesh->shader->setUniform( "color", o->mesh->color );
 ;
 			o->mesh->draw();
 			o->mesh->drawBoundingBox();

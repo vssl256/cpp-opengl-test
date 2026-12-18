@@ -23,7 +23,7 @@ namespace Engine {
 		vec3 pos{};
 		vec3 velocity{};
 		vec3 acceleration{};
-		bool onGround{ true };
+		bool onGround{ false };
 		double fallStart{};
 		double fallTime{};
 		

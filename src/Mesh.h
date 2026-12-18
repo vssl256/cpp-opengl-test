@@ -65,6 +65,7 @@ namespace Engine {
 		Texture* texture;
 		Shader* shader;
 		BoundingBox bb;
+		vec3 color{ vec3( 1.0f, 1.0f, 1.0f ) };
 		Mesh() = default;
 		Mesh( const std::string& name, Shader* shader, Texture* texture );
 		Mesh( Font* font, const std::string& text ); 

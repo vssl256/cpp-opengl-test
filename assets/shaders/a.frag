@@ -6,13 +6,14 @@ in vec2 UV;
 in vec3 Normal;
 in vec3 FragPos;
 
-vec3 color = vec3( 0.914, 0.329, 0.125 );
+//vec3 color = vec3( 0.914, 0.329, 0.125 );
 vec3 color2 = vec3( 0.188, 0.039, 0.141 );
 
 vec3 lightColor = vec3( 1.0, 1.0, 1.0 );
 float ambientStrength = 0.0;
 
 uniform vec3 viewPos;
+uniform vec3 color;
 
 vec3 norm = normalize( Normal );
 vec3 lightPos = vec3( 0.0, 3.0, 2.0 );
@@ -34,6 +35,7 @@ void main()
 	float dist = length( FragPos - viewPos );
 	vec3 specular = specularStrength * spec * lightColor;
 	vec4 tex = texture( texture1, UV );
+	tex.rgb *= color;
 	//tex = vec4( 1.0, 0.0, 1.0, 1.0 );
 
 

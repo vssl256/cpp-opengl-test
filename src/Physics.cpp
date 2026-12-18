@@ -20,38 +20,115 @@ namespace Engine {
 		
 	}
 
-	vec3 Physics::detectAABBCollision_( Object* effector, Object* affector )
+	bool detectVertCollision_( const vec3& point, const vec3& aMin, const vec3& aMax )
 	{
-		vec3 affectorMin = affector->mesh->bb.min + affector->pos;
-		vec3 affectorMax = affector->mesh->bb.max + affector->pos;
-		vec3 affectorExt = affector->mesh->bb.getHalfExtents();
+		bool Cx{ aMin.x < point.x && aMax.x > point.x };
+		bool Cy{ aMin.y < point.y && aMax.y > point.y };
+		bool Cz{ aMin.z < point.z && aMax.z > point.z };
 
-		vec3 effectorMin = effector->mesh->bb.min + effector->pos;
-		vec3 effectorMax = effector->mesh->bb.max + effector->pos;
-		vec3 effectorExt = effector->mesh->bb.getHalfExtents();
+		if ( Cx && Cy && Cz ) return true;
 
-		bool minCollision = effectorMin.x > affectorMin.x && effectorMin.y > affectorMin.y && effectorMin.z > affectorMin.z;
-		bool maxCollision = effectorMax.x < affectorMax.x && effectorMax.y < affectorMax.y && effectorMax.z < affectorMax.z;
+		return false;
+	}
 
-		bool nYCollision = effectorMin.y < affectorMax.y;// && effectorMin.y > affectorMin.y;
-		bool pYCollision = effectorMax.y > affectorMin.y;// && effectorMax.y < affectorMax.y;
-		bool nXCollision = effectorMin.x < affectorMax.x;// && effectorMin.x > affectorMin.x;
-		bool pXCollision = effectorMax.x > affectorMin.x;// && effectorMax.x < affectorMax.x;
-		bool nZCollision = effectorMin.z < affectorMax.z;// && effectorMin.z > affectorMin.z;
-		bool pZCollision = effectorMax.z > affectorMin.z;// && effectorMax.z < affectorMax.z;
+	struct Edge {
+		const vec3& p1;
+		const vec3& p2;
+	};
 
-		bool YCollision = nYCollision || pYCollision;
-		bool XCollision = nXCollision || pXCollision;
-		bool ZCollision = nZCollision || pZCollision;
+	bool detectEdgeCollision_( const std::vector<Edge>& edges, const vec3& aMin, const vec3& aMax )
+	{
+		for ( const auto& edge : edges ) {
+			if ( detectVertCollision_( edge.p1, aMin, aMax ) || detectVertCollision_( edge.p2, aMin, aMax ) ) return true;
+			vec3 diffVec = normalize( abs( edge.p1 - edge.p2 ) );
+			if ( diffVec.x != 0 ) {
+				if ( aMin.y < edge.p1.y && aMax.y > edge.p1.y &&
+					 aMin.z < edge.p1.z && aMax.z > edge.p1.z &&
 
-		bool collision = XCollision && YCollision && ZCollision;
+					 (
+					 aMin.x > edge.p1.x && aMax.x < edge.p2.x &&
+					 aMin.x > edge.p2.x && aMax.x < edge.p1.x 
+					 ) &&
 
-		std::cout << XCollision << ' ' << YCollision << ' ' << ZCollision << ' ' << nXCollision << ' ' << nYCollision << ' ' << nZCollision << std::endl;
+				  	 aMin.y < edge.p2.y && aMax.y > edge.p2.y &&
+				  	 aMin.z < edge.p2.z && aMax.z > edge.p2.z ) return true;
+			} else
+			if ( diffVec.y != 0 ) {
+				if ( aMin.x < edge.p1.x && aMax.x > edge.p1.x &&
+					 aMin.z < edge.p1.z && aMax.z > edge.p1.z &&
 
-		if ( collision )
-		{
-			std::cout << "Collision!" << std::endl;	
+					 (
+					 aMin.y > edge.p1.y && aMax.y < edge.p2.y ||
+					 aMin.y > edge.p2.y && aMax.y < edge.p1.y
+					 ) &&
+
+				  	 aMin.x < edge.p2.x && aMax.x > edge.p2.x &&
+				  	 aMin.z < edge.p2.z && aMax.z > edge.p2.z ) return true;
+			} else
+			if ( diffVec.z != 0 ) {
+				if ( aMin.y < edge.p1.y && aMax.y > edge.p1.y &&
+					 aMin.x < edge.p1.x && aMax.x > edge.p1.x &&
+
+					 (
+					 aMin.z > edge.p1.z && aMax.z < edge.p2.z &&
+					 aMin.z > edge.p2.z && aMax.z < edge.p1.z 
+					 ) &&
+
+				  	 aMin.y < edge.p2.y && aMax.y > edge.p2.y &&
+				  	 aMin.x < edge.p2.x && aMax.x > edge.p2.x ) return true;
+			}
 		}
+
+		return false;
+	}
+
+	vec3 Physics::detectAABBCollision_( Object* e, Object* a )
+	{
+		vec3 aMin = a->mesh->bb.min + a->pos;
+		vec3 aMax = a->mesh->bb.max + a->pos;
+		vec3 aExt = a->mesh->bb.getHalfExtents();
+
+		vec3 eMin = e->mesh->bb.min + e->pos;
+		vec3 eMax = e->mesh->bb.max + e->pos;
+		vec3 eExt = e->mesh->bb.getHalfExtents();
+
+		std::vector<vec3> verts{
+			vec3( eMin.x, eMin.y, eMin.z ),
+			vec3( eMin.x, eMin.y, eMax.z ),
+			vec3( eMax.x, eMin.y, eMax.z ),
+			vec3( eMax.x, eMin.y, eMin.z ),
+			
+			vec3( eMin.x, eMax.y, eMin.z ),
+			vec3( eMin.x, eMax.y, eMax.z ),
+			vec3( eMax.x, eMax.y, eMax.z ),
+			vec3( eMax.x, eMax.y, eMin.z )
+		};
+
+		std::vector<Edge> edges {
+			{ verts[ 0 ], verts[ 1 ] },
+			{ verts[ 1 ], verts[ 2 ] },
+			{ verts[ 2 ], verts[ 3 ] },
+			{ verts[ 3 ], verts[ 0 ] },
+
+			{ verts[ 4 ], verts[ 5 ] },
+			{ verts[ 5 ], verts[ 6 ] },
+			{ verts[ 6 ], verts[ 7 ] },
+			{ verts[ 7 ], verts[ 4 ] },
+
+			{ verts[ 0 ], verts[ 4 ] },
+			{ verts[ 1 ], verts[ 5 ] },
+			{ verts[ 2 ], verts[ 6 ] },
+			{ verts[ 3 ], verts[ 7 ] }
+		};
+
+		bool collision{ false };
+		collision = detectEdgeCollision_( edges, aMin, aMax );
+
+		if ( collision ) {
+			e->mesh->color = vec3( 1.0f, 0.0f, 0.0f );
+			return vec3( 1.0f );
+		} else
+			e->mesh->color = vec3( 1.0f );
 
 		return vec3();
 	}
@@ -86,27 +163,27 @@ namespace Engine {
 			vec3 minPos = d->mesh->bb.min + d->pos;
 			vec3 maxPos = d->mesh->bb.max + d->pos;
 			for ( Object* s : scene_.staticObjects ) {
-				detectAABBCollision_( d, s );
 				vec3 colliderMin = s->mesh->bb.min + s->pos;
 				vec3 colliderMax = s->mesh->bb.max + s->pos;
 				bool isOnGround = d->onGround;
-				double depth{};
-				if ( !( minPos.y < colliderMin.y ) ) {
+				float depth{};
+				vec3 accel = gravity * ( float )( d->fallTime * scale );
+				if ( detectAABBCollision_( d, s ) != vec3( 1.0f ) ) {
 					if ( isOnGround ) {
 						d->onGround = false;
 						d->fallStart = timer_.getCurrentTime();
 					}
 					d->fallTime = timer_.getCurrentTime() - d->fallStart;
 					//d->move( vec3( 0, ( sin( glfwGetTime() ) ) * 0.01f, 0 ) );
-					d->velocity += ( gravity * ( float )( d->fallTime * scale ) );
+					d->velocity += accel;
 				} else {
 					if ( !isOnGround ) {
 						d->onGround = true;
 						d->fallStart = timer_.getCurrentTime();
 						d->fallTime = 0;
 					}
-					depth = colliderMin.y - minPos.y;
-					//d->velocity = ( vec3( 0, depth, 0 ) );
+					depth = colliderMax.y - minPos.y;
+					d->move( vec3( 0, depth, 0 ) );
 				}
 				if ( length( d->velocity ) < 1e-5 ) d->velocity = vec3( 0 );
 				//if ( depth > 0 ) d->velocity = vec3( 0 );

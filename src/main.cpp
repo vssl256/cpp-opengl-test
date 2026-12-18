@@ -100,7 +100,7 @@ int main()
 
 		std::vector<Object*> objects;
 		Object object{ &mesh1, vec3( 2.0f, mesh1.bb.min.y + 3.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
-		Object object3{ &mesh3, vec3( -2.0f, -2.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
+		Object object3{ &mesh3, vec3( -2.0f, 2.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
 		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::STATIC };
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 		Object text2{ &textball, vec3( 800.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
@@ -115,7 +115,7 @@ int main()
 		Renderer renderer{ scene };
 		Physics physics{ scene, timer };
 
-		int tps = 3;
+		int tps = 60;
 
 		double accumulator{};
 		double fixedDt{ 1.0 / tps };
