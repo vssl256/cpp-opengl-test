@@ -44,6 +44,7 @@ namespace Engine {
 		[[nodiscard]] GLFWwindow* get() const;
 		[[nodiscard]] bool shouldClose() const;
 		void swapBuffers() const;
+		void resetKey( int key );
 		bool isKeyPressed( int key );
 		static void pollEvents();
 		static void clear();

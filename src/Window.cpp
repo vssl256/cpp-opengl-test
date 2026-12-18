@@ -169,6 +169,11 @@ namespace Engine {
 		self->cursorPos_ = vec2( xpos, ypos );
 	}
 
+	void Window::resetKey( int key )
+	{
+		keys[ key ] = false;
+	}
+
 	bool Window::isKeyPressed( int key )
 	{
 		return keys[ key ];

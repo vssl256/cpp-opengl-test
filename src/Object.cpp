@@ -11,6 +11,15 @@ namespace Engine {
 	{
 		model_ = translate( model_, pos );
 		model_ = scale( model_, s );
+		defPos_ = pos;
+	}
+
+	void Object::reset()
+	{
+		pos = defPos_;
+		velocity = defVel_;
+		acceleration = defAcc_;
+		fallStart = 0;
 	}
 
 	void Object::setPosition( vec3 newPos )
