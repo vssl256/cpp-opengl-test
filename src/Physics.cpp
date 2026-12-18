@@ -20,109 +20,19 @@ namespace Engine {
 		
 	}
 
-	bool detectVertCollision_( const vec3& point, const vec3& aMin, const vec3& aMax )
-	{
-		bool Cx{ aMin.x < point.x && aMax.x > point.x };
-		bool Cy{ aMin.y < point.y && aMax.y > point.y };
-		bool Cz{ aMin.z < point.z && aMax.z > point.z };
-
-		if ( Cx && Cy && Cz ) return true;
-
-		return false;
-	}
-
-	struct Edge {
-		const vec3& p1;
-		const vec3& p2;
-	};
-
-	bool detectEdgeCollision_( const std::vector<Edge>& edges, const vec3& aMin, const vec3& aMax )
-	{
-		for ( const auto& edge : edges ) {
-			if ( detectVertCollision_( edge.p1, aMin, aMax ) || detectVertCollision_( edge.p2, aMin, aMax ) ) return true;
-			vec3 diffVec = normalize( abs( edge.p1 - edge.p2 ) );
-			if ( diffVec.x != 0 ) {
-				if ( aMin.y < edge.p1.y && aMax.y > edge.p1.y &&
-					 aMin.z < edge.p1.z && aMax.z > edge.p1.z &&
-
-					 (
-					 aMin.x > edge.p1.x && aMax.x < edge.p2.x &&
-					 aMin.x > edge.p2.x && aMax.x < edge.p1.x 
-					 ) &&
-
-				  	 aMin.y < edge.p2.y && aMax.y > edge.p2.y &&
-				  	 aMin.z < edge.p2.z && aMax.z > edge.p2.z ) return true;
-			} else
-			if ( diffVec.y != 0 ) {
-				if ( aMin.x < edge.p1.x && aMax.x > edge.p1.x &&
-					 aMin.z < edge.p1.z && aMax.z > edge.p1.z &&
-
-					 (
-					 aMin.y > edge.p1.y && aMax.y < edge.p2.y ||
-					 aMin.y > edge.p2.y && aMax.y < edge.p1.y
-					 ) &&
-
-				  	 aMin.x < edge.p2.x && aMax.x > edge.p2.x &&
-				  	 aMin.z < edge.p2.z && aMax.z > edge.p2.z ) return true;
-			} else
-			if ( diffVec.z != 0 ) {
-				if ( aMin.y < edge.p1.y && aMax.y > edge.p1.y &&
-					 aMin.x < edge.p1.x && aMax.x > edge.p1.x &&
-
-					 (
-					 aMin.z > edge.p1.z && aMax.z < edge.p2.z &&
-					 aMin.z > edge.p2.z && aMax.z < edge.p1.z 
-					 ) &&
-
-				  	 aMin.y < edge.p2.y && aMax.y > edge.p2.y &&
-				  	 aMin.x < edge.p2.x && aMax.x > edge.p2.x ) return true;
-			}
-		}
-
-		return false;
-	}
-
 	vec3 Physics::detectAABBCollision_( Object* e, Object* a )
 	{
 		vec3 aMin = a->mesh->bb.min + a->pos;
 		vec3 aMax = a->mesh->bb.max + a->pos;
-		vec3 aExt = a->mesh->bb.getHalfExtents();
 
 		vec3 eMin = e->mesh->bb.min + e->pos;
 		vec3 eMax = e->mesh->bb.max + e->pos;
-		vec3 eExt = e->mesh->bb.getHalfExtents();
 
-		std::vector<vec3> verts{
-			vec3( eMin.x, eMin.y, eMin.z ),
-			vec3( eMin.x, eMin.y, eMax.z ),
-			vec3( eMax.x, eMin.y, eMax.z ),
-			vec3( eMax.x, eMin.y, eMin.z ),
-			
-			vec3( eMin.x, eMax.y, eMin.z ),
-			vec3( eMin.x, eMax.y, eMax.z ),
-			vec3( eMax.x, eMax.y, eMax.z ),
-			vec3( eMax.x, eMax.y, eMin.z )
+		bool collision{
+			aMin.x <= eMax.x && aMax.x >= eMin.x &&
+			aMin.y <= eMax.y && aMax.y >= eMin.y &&
+			aMin.z <= eMax.z && aMax.z >= eMin.z
 		};
-
-		std::vector<Edge> edges {
-			{ verts[ 0 ], verts[ 1 ] },
-			{ verts[ 1 ], verts[ 2 ] },
-			{ verts[ 2 ], verts[ 3 ] },
-			{ verts[ 3 ], verts[ 0 ] },
-
-			{ verts[ 4 ], verts[ 5 ] },
-			{ verts[ 5 ], verts[ 6 ] },
-			{ verts[ 6 ], verts[ 7 ] },
-			{ verts[ 7 ], verts[ 4 ] },
-
-			{ verts[ 0 ], verts[ 4 ] },
-			{ verts[ 1 ], verts[ 5 ] },
-			{ verts[ 2 ], verts[ 6 ] },
-			{ verts[ 3 ], verts[ 7 ] }
-		};
-
-		bool collision{ false };
-		collision = detectEdgeCollision_( edges, aMin, aMax );
 
 		if ( collision ) {
 			e->mesh->color = vec3( 1.0f, 0.0f, 0.0f );
