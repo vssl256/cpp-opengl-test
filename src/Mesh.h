@@ -32,6 +32,11 @@ struct BoundingBox {
 	unsigned int VAO{};
 	unsigned int EBO{};
 
+	void resize( vec3 size ) {
+		this->min *= size;
+		this->max *= size;
+	}
+
 	vec3 getCenter() const {
 		return ( min + max ) * 0.5f;
 	}

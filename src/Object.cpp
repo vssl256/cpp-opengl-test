@@ -7,8 +7,9 @@
 
 namespace Engine {
 	Object::Object( Mesh* mesh, vec3 pos, vec3 s, Type type ) :
-	mesh( mesh ), pos( pos ), type( type )
+	mesh( mesh ), pos( pos ), type( type ), size( s )
 	{
+		mesh->bb.resize( size );
 		model_ = translate( model_, pos );
 		model_ = scale( model_, s );
 		defPos_ = pos;

@@ -21,6 +21,7 @@ namespace Engine {
 		Mesh* mesh;
 		Type type;
 		vec3 pos{};
+		vec3 size{};
 		vec3 velocity{};
 		vec3 acceleration{};
 		bool onGround{ false };
