@@ -32,7 +32,7 @@ namespace Engine {
 		mat4 getModel() const;
 		void reset();
 		void setPosition( vec3 newPos );
-		void move( vec3 v );
+		virtual void move( vec3 v );
 		void updateModel();
 	};
 }

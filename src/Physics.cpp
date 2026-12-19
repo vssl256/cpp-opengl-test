@@ -27,6 +27,7 @@ namespace Engine {
 
 		vec3 eMin = e->mesh->bb.min + e->pos;
 		vec3 eMax = e->mesh->bb.max + e->pos;
+		vec3 eVel = e->velocity;
 
 		bool collision{
 			aMin.x <= eMax.x && aMax.x >= eMin.x &&
@@ -35,6 +36,7 @@ namespace Engine {
 		};
 
 		if ( collision ) {
+			e->velocity = -eVel + eVel;
 			e->mesh->color = vec3( 1.0f, 0.0f, 0.0f );
 			return vec3( 1.0f );
 		} else
@@ -44,7 +46,7 @@ namespace Engine {
 	}
 
 	vec3 gravity{ 0, -9.81f, 0 };
-	float scale{ 0.0001f };
+	float scale{ 1.0f };
 
 	void Physics::step( const double& fixedDt )
 	{
@@ -77,7 +79,7 @@ namespace Engine {
 				vec3 colliderMax = s->mesh->bb.max + s->pos;
 				bool isOnGround = d->onGround;
 				float depth{};
-				vec3 accel = gravity * ( float )( d->fallTime * scale );
+				vec3 accel = gravity * ( float )( d->fallTime * scale * fixedDt );
 				if ( detectAABBCollision_( d, s ) != vec3( 1.0f ) ) {
 					if ( isOnGround ) {
 						d->onGround = false;
@@ -97,7 +99,7 @@ namespace Engine {
 				}
 				if ( length( d->velocity ) < 1e-5 ) d->velocity = vec3( 0 );
 				//if ( depth > 0 ) d->velocity = vec3( 0 );
-				d->move( d->velocity );
+				d->move( d->velocity * ( float )fixedDt );
 			}
 		}
 	}

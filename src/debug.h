@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <cstdio>
+#include <string>
 #include <glm/glm.hpp>
 
 using namespace glm;
@@ -11,6 +12,11 @@ class debug {
 		static void test()
 		{
 			std::cout << "hello from dbug" << std::endl;
+		}
+
+		static std::string vec3_to_string( vec3 v )
+		{
+			return std::to_string( v.x ) + ' ' + std::to_string( v.y ) + ' ' + std::to_string( v.z );
 		}
 
 		static void print_vec3( vec3 v )

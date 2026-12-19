@@ -2,16 +2,16 @@
 
 #include "Camera.h"
 #include "Mesh.h"
+#include "Object.h"
 
 #include <glm/glm.hpp>
 
 using namespace glm;
 namespace Engine {
-	class Player {
+	class Player : public Object {
 	public:
-		Player( Camera* cam, vec3 pos );
+		Player( Mesh* mesh, vec3 pos, Camera* cam );
+		void move( vec3 to ) override;
 		Camera* cam;
-		vec3 pos;
-		BoundingBox bb;
 	};
 }

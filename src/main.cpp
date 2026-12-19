@@ -96,26 +96,28 @@ int main()
 		Mesh mesh1{ "penger", &shader, &texture };
 		Mesh mesh2{ "platform2", &shader, &texture2 };
 		Mesh mesh3{ "cub", &shader, &texture2 };
+		Mesh playerMesh{ "player", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
 
 		std::vector<Object*> objects;
 		Object object{ &mesh1, vec3( 2.0f, mesh1.bb.min.y + 3.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
-		Object object3{ &mesh3, vec3( 0.0f, 2.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
+		Object object3{ &playerMesh, vec3( 0.0f, 2.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
 		Object object2{ &mesh2, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::STATIC };
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 		Object text2{ &textball, vec3( 800.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 
-		objects.insert( objects.end(), { &object, &object2, &object3, &text, &text2 } );
+		Camera camera{ vec3( 0.0f, 0.70f, -0.3f ) };
+		Player player{ &playerMesh, vec3( 0.0f, 0.0f, 3.0f ), &camera };
 
-		Camera camera{ vec3( 0.0f, 0.70f, -0.5f ) };
-		Player player{ &camera, vec3( 0.0f, 0.0f, 3.0f ) };
+		objects.insert( objects.end(), { &object, &object2, &object3, &player, &text, &text2 } );
+
 
 		Scene scene{ objects, &player };
 
 		Renderer renderer{ scene };
 		Physics physics{ scene, timer };
 
-		int tps = 60;
+		int tps = 60000;
 
 		double accumulator{};
 		double fixedDt{ 1.0 / tps };
@@ -144,7 +146,7 @@ int main()
             window.swapBuffers();
             Window::pollEvents();
 
-			textball.reloadText( std::to_string( timer.getCurrentTime() - object3.fallStart ) + " ballin'" );
+			textball.reloadText( debug::vec3_to_string( player.pos ) + " pos " + debug::vec3_to_string( player.cam->pos ) + " cam" );
 			while ( !timestop && accumulator >= fixedDt ) {
 				physics.step( fixedDt );
 				accumulator -= fixedDt;
