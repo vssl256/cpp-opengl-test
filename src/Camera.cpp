@@ -42,10 +42,11 @@ namespace Engine {
 		view_ = lookAt( pos, pos + front_, up_ );
 	}
 
-	void Camera::setPos( vec3 pos )
+	void Camera::setPos( vec3 newPos )
 	{
-		pos = pos;
-		view_[ 3 ] = vec4( pos, 1.0f );
+		pos = newPos;
+		view_ = lookAt( pos, pos + front_, up_ );
+		projectionView_ = projection_ * view_;
 	}
 
 	void Camera::rotate( vec2 cursorOffset ) {

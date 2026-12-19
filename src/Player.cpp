@@ -17,6 +17,7 @@ namespace Engine {
 
 	void Player::move( vec3 to )
 	{
-		cam->setPos( to );
+		Object::move( to );
+		cam->updateView( to );
 	}
 }
