@@ -31,7 +31,7 @@ namespace Engine {
 	void Object::move( vec3 v )
 	{
 		pos += v;
-		model_ = translate( model_, pos );
+		updateModel();
 	}
 
 	void Object::updateModel()

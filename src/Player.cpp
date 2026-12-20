@@ -12,7 +12,7 @@ namespace Engine {
 	Object( mesh, pos, vec3( 1.0f ), Type::DYNAMIC ),
 	cam( cam )
 	{
-		cam->move( pos );
+		cam->updateView( pos );
 	}
 
 	void Player::move( vec3 to )

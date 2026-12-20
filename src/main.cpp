@@ -29,6 +29,8 @@
 
 #define CAM_SPEED 3.0f
 
+constexpr int tps = 60;
+
 using namespace Engine;
 using namespace glm;
 
@@ -98,6 +100,11 @@ int main()
 		Mesh mesh3{ "cub", &shader, &texture2 };
 		Mesh playerMesh{ "player", &shader, &texture2 };
 		//Mesh mesh2{ "output", &shader, &texture2 };
+		
+		Mesh wallMesh1{ "wall1", &shader, &texture2 };
+		Mesh wallMesh2{ "wall2", &shader, &texture2 };
+		Mesh wallMesh3{ "wall3", &shader, &texture2 };
+		Mesh wallMesh4{ "wall4", &shader, &texture2 };
 
 		std::vector<Object*> objects;
 		Object object{ &mesh1, vec3( 2.0f, mesh1.bb.min.y + 3.0f, 0.0f ), vec3( 1.0f ), Type::DYNAMIC };
@@ -106,9 +113,15 @@ int main()
 		Object text{ &textMesh, vec3( 0.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 		Object text2{ &textball, vec3( 800.0f, 0.0f, 0.0f ), vec3( 1.0f ), Type::UI };
 
-		Camera camera{ vec3( 0.0f, 0.70f, -0.3f ) };
-		Player player{ &playerMesh, vec3( 0.0f, 0.0f, 3.0f ), &camera };
+		Object wall1{ &wallMesh1, vec3( 0 ), vec3( 1.0f ), Type::STATIC };
+		Object wall2{ &wallMesh2, vec3( 0 ), vec3( 1.0f ), Type::STATIC };
+		Object wall3{ &wallMesh3, vec3( 0 ), vec3( 1.0f ), Type::STATIC };
+		Object wall4{ &wallMesh4, vec3( 0 ), vec3( 1.0f ), Type::STATIC };
 
+		Camera camera{ vec3( 0.0f, -1.2f, -0.65f ) };
+		Player player{ &playerMesh, vec3( 0.0f, 2.0f, 3.0f ), &camera };
+
+		objects.insert( objects.end(), { &wall1, &wall2, &wall3, &wall4 } );
 		objects.insert( objects.end(), { &object, &object2, &object3, &player, &text, &text2 } );
 
 
@@ -116,8 +129,6 @@ int main()
 
 		Renderer renderer{ scene };
 		Physics physics{ scene, timer };
-
-		int tps = 60000;
 
 		double accumulator{};
 		double fixedDt{ 1.0 / tps };
@@ -130,7 +141,7 @@ int main()
 			accumulator += timer.getDeltaTime();
 			camera.rotate( window.getCursorOffset() );
 			//camera.move( vec3( 0.0f, ( sin( glfwGetTime() * 2.0f ) ) * 0.0002f, 0.0f ) );
-			camera.updateView( processMovement( &window, &camera, timer.getDeltaTime() ) );
+			player.move( processMovement( &window, &camera, timer.getDeltaTime() ) );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
             Window::clear();
