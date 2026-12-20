@@ -9,6 +9,7 @@
 
 #include <vector>
 #include <iostream>
+#include <cmath>
 
 #include <GLFW/glfw3.h>
 
@@ -20,29 +21,55 @@ namespace Engine {
 		
 	}
 
-	vec3 Physics::detectAABBCollision_( Object* e, Object* a )
+	bool Physics::detectAABBCollision_( Object* const e, Object* const a, vec3& depth )
 	{
-		vec3 aMin = a->mesh->bb.min + a->pos;
-		vec3 aMax = a->mesh->bb.max + a->pos;
+		const BoundingBox& eBB = e->mesh->bb;
+		const BoundingBox& aBB = a->mesh->bb;
 
-		vec3 eMin = e->mesh->bb.min + e->pos;
-		vec3 eMax = e->mesh->bb.max + e->pos;
-		vec3 eVel = e->velocity;
+		const vec3 eHE 		   = eBB.getHalfExtents();
+		const vec3 aHE 		   = aBB.getHalfExtents();
+
+		const vec3 eC 		   = eBB.getCenter();
+		const vec3 aC 		   = aBB.getCenter();
+
+		vec3 aMin = aBB.min + a->pos;
+		vec3 aMax = aBB.max + a->pos;
+
+		vec3 eMin = eBB.min + e->pos;
+		vec3 eMax = eBB.max + e->pos;
 
 		bool collision{
 			aMin.x <= eMax.x && aMax.x >= eMin.x &&
-			aMin.y <= eMax.y && aMax.y >= eMin.y &&
-			aMin.z <= eMax.z && aMax.z >= eMin.z
+				aMin.y <= eMax.y && aMax.y >= eMin.y &&
+				aMin.z <= eMax.z && aMax.z >= eMin.z
 		};
 
-		if ( collision ) {
-			e->velocity = -eVel + eVel;
-			e->mesh->color = vec3( 1.0f, 0.0f, 0.0f );
-			return vec3( 1.0f );
-		} else
+		if ( !collision ) {
 			e->mesh->color = vec3( 1.0f );
+			return false;
+		}
 
-		return vec3();
+		vec3 overlap = min( eMax, aMax ) - max( eMin, aMin );
+		if ( overlap.x <= 0 || overlap.y <= 0 || overlap.z <= 0 ) {
+			return false;
+		}
+
+		vec3 offset{ overlap };
+
+		float minOverlap = std::min( std::min( overlap.x, overlap.y ), overlap.z );
+		if ( overlap.x == minOverlap ) {
+			depth = vec3( ( eC.x < aC.x ) ? -1.0f : 1.0f, 0, 0 );
+		} else if ( overlap.y == minOverlap ) {
+			depth = vec3( 0, ( eC.y < aC.y ) ? -1.0f : 1.0f, 0 );
+		} else if ( overlap.z == minOverlap ) {
+			depth = vec3( 0, 0, ( eC.z < aC.z ) ? -1.0f : 1.0f );
+		}
+		depth = normalize( depth );
+		depth *= minOverlap;
+
+		e->velocity = vec3( 0 );
+		e->mesh->color = vec3( 1.0f, 0.0f, 0.0f );
+		return true;
 	}
 
 	vec3 gravity{ 0, -9.81f, 0 };
@@ -61,20 +88,20 @@ namespace Engine {
 				vec3 colliderMin = s->mesh->bb.min + s->pos;
 				vec3 colliderMax = s->mesh->bb.max + s->pos;
 				bool isOnGround = d->onGround;
-				float depth{};
-				if ( detectAABBCollision_( d, s ) != vec3( 1.0f ) ) {
-					if ( isOnGround ) {
-						d->onGround = false;
-						d->fallStart = timer_.getCurrentTime();
-					}
-				} else {
+				vec3 depth{};
+				if ( detectAABBCollision_( d, s, depth ) ) {
 					if ( !isOnGround ) {
 						d->onGround = true;
 						d->fallStart = timer_.getCurrentTime();
 						d->fallTime = 0;
 					}
-					depth = colliderMax.y - minPos.y;
-					d->move( vec3( 0, depth, 0 ) );
+					//depth = colliderMax - minPos;
+					d->velocity += depth;
+				} else {
+					if ( isOnGround ) {
+						d->onGround = false;
+						d->fallStart = timer_.getCurrentTime();
+					}
 				}
 			}
 			if ( length( d->velocity ) < 1e-5 ) d->velocity = vec3( 0 );

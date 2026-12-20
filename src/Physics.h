@@ -17,7 +17,7 @@ namespace Engine {
 		Scene& scene_;
 		Utils::Timer& timer_;
 		Player* player_;
-		vec3 detectAABBCollision_( Object* dynamicObject, Object* staticObject );
+		bool detectAABBCollision_( Object* dynamicObject, Object* staticObject, vec3& depth );
 	public:
 		Physics( Scene& scene, Utils::Timer& timer );
 		void step( const double& fixedDt );

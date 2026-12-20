@@ -29,7 +29,7 @@
 
 #define CAM_SPEED 3.0f
 
-constexpr int tps = 60;
+constexpr int tps = 180;
 
 using namespace Engine;
 using namespace glm;
