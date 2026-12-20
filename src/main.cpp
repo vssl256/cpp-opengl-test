@@ -34,35 +34,6 @@ constexpr int tps = 60;
 using namespace Engine;
 using namespace glm;
 
-vec3 processMovement( Window* win, Camera* cam, double dt ) {
-	const float camSpeed = CAM_SPEED * dt;
-	vec3 direction( 0.0f );
-
-	if ( win->isKeyPressed( GLFW_KEY_W ) )
-		direction += cam->getFront();
-
-	if ( win->isKeyPressed( GLFW_KEY_S ) )
-		direction -= cam->getFront();
-
-	if ( win->isKeyPressed( GLFW_KEY_A ) )
-		direction -= cam->getRight();
-
-	if ( win->isKeyPressed( GLFW_KEY_D ) )
-		direction += cam->getRight();
-
-	direction.y = 0.0f;
-	
-	if ( win->isKeyPressed( GLFW_KEY_SPACE ) )
-		direction += cam->getUp();
-
-	if ( win->isKeyPressed( GLFW_KEY_LEFT_SHIFT ) )
-		direction -= cam->getUp();
-
-	if ( length( direction ) == 0 ) return vec3( 0.0f );
-	direction = normalize( direction );
-	return direction * camSpeed;
-}
-
 bool timestop = false;
 
 void processInput( Window* win, std::vector<Object*> objects )
@@ -140,8 +111,7 @@ int main()
 			processInput( &window, objects );
 			accumulator += timer.getDeltaTime();
 			camera.rotate( window.getCursorOffset() );
-			//camera.move( vec3( 0.0f, ( sin( glfwGetTime() * 2.0f ) ) * 0.0002f, 0.0f ) );
-			player.move( processMovement( &window, &camera, timer.getDeltaTime() ) );
+			player.processMovement( &window, timer.getDeltaTime() );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
             Window::clear();
@@ -157,12 +127,12 @@ int main()
             window.swapBuffers();
             Window::pollEvents();
 
-			textball.reloadText( debug::vec3_to_string( player.pos ) + " pos " + debug::vec3_to_string( player.cam->pos ) + " cam" );
 			while ( !timestop && accumulator >= fixedDt ) {
 				physics.step( fixedDt );
 				accumulator -= fixedDt;
 				steps++;
 			}
+			textball.reloadText( debug::vec3_to_string( player.pos ) + " pos " + debug::vec3_to_string( player.cam->pos ) + " cam" );
 
 			if ( timer.getElapsedTime() > 1.0 ) {
 				window.rename( std::to_string( steps ) + " TPS" );

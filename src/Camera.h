@@ -17,13 +17,14 @@ namespace Engine {
 		void init_();
 	public:
 		Camera( vec3 position );
-		void move( vec3 to );
+		vec3 pos{};
+		void move( vec3 v );
 		void setPos( vec3 pos );
 		void updateView( vec3 positionOffset );
 		void rotate( vec2 cursorOffset );
 		void updateProjection( float aspectRatio );
 		void updateOrtho( int width, int height );
-		vec3 pos;
+		vec3 getRight();
 		const mat4& getProjectionView() const;
 		const mat4& getProjection() const;
 		const mat4& getOrtho() const;
@@ -31,6 +32,5 @@ namespace Engine {
 		const vec3& getPosition() const;
 		const vec3& getFront() const;
 		const vec3& getUp() const;
-		vec3 getRight();
 	};
 }
