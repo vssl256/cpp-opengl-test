@@ -14,6 +14,8 @@ struct Box {
 
 namespace Engine {
 	class Physics {
+		static constexpr vec3 gravity{ 0, -9.81f, 0 };
+		static constexpr float epsilon{ 1e-4 };
 		Scene& scene_;
 		Utils::Timer& timer_;
 		Player* player_;

@@ -29,8 +29,8 @@ namespace Engine {
 		const vec3 eHE 		   = eBB.getHalfExtents();
 		const vec3 aHE 		   = aBB.getHalfExtents();
 
-		const vec3 eC 		   = eBB.getCenter();
-		const vec3 aC 		   = aBB.getCenter();
+		const vec3 eC 		   = eBB.getCenter() + e->pos;
+		const vec3 aC 		   = aBB.getCenter() + a->pos;
 
 		vec3 aMin = aBB.min + a->pos;
 		vec3 aMax = aBB.max + a->pos;
@@ -64,48 +64,47 @@ namespace Engine {
 		} else if ( overlap.z == minOverlap ) {
 			depth = vec3( 0, 0, ( eC.z < aC.z ) ? -1.0f : 1.0f );
 		}
-		depth = normalize( depth );
+		//depth = normalize( depth );
 		depth *= minOverlap;
-
-		e->velocity = vec3( 0 );
+		//depth = minOverlap - min( vec3( 0 ), minOverlap * depth ) * depth;
+		if ( length( depth ) > epsilon ) e->move( depth );
 		e->mesh->color = vec3( 1.0f, 0.0f, 0.0f );
 		return true;
 	}
 
-	vec3 gravity{ 0, -9.81f, 0 };
-	float scale{ 1.0f };
-
 	void Physics::step( const double& fixedDt )
 	{
-		for ( Object* d : scene_.dynamicObjects ) {
-			vec3 minPos = d->mesh->bb.min + d->pos;
-			vec3 maxPos = d->mesh->bb.max + d->pos;
+		for ( Object* e : scene_.dynamicObjects ) {
+			vec3 minPos = e->mesh->bb.min + e->pos;
+			vec3 maxPos = e->mesh->bb.max + e->pos;
 
-			vec3 accel = gravity * ( float )( d->fallTime * scale * fixedDt );
-			d->fallTime = timer_.getCurrentTime() - d->fallStart;
-			d->velocity += accel;
-			for ( Object* s : scene_.staticObjects ) {
-				vec3 colliderMin = s->mesh->bb.min + s->pos;
-				vec3 colliderMax = s->mesh->bb.max + s->pos;
-				bool isOnGround = d->onGround;
+			bool grounded = false;
+			for ( Object* a : scene_.staticObjects ) {
+				vec3 colliderMin = a->mesh->bb.min + a->pos;
+				vec3 colliderMax = a->mesh->bb.max + a->pos;
+				bool isOnGround = e->onGround;
 				vec3 depth{};
-				if ( detectAABBCollision_( d, s, depth ) ) {
-					if ( !isOnGround ) {
-						d->onGround = true;
-						d->fallStart = timer_.getCurrentTime();
-						d->fallTime = 0;
+				if ( detectAABBCollision_( e, a, depth ) ) {
+					if ( !grounded && depth.y > 0 ) {
+						grounded = true;
+						e->fallStart = timer_.getCurrentTime();
+						e->fallTime = 0;
+						e->velocity.y = 0;
 					}
 					//depth = colliderMax - minPos;
-					d->velocity += depth;
+					//e->velocity += depth;
 				} else {
-					if ( isOnGround ) {
-						d->onGround = false;
-						d->fallStart = timer_.getCurrentTime();
+					if ( grounded ) {
+						e->fallStart = timer_.getCurrentTime();
 					}
 				}
 			}
-			if ( length( d->velocity ) < 1e-5 ) d->velocity = vec3( 0 );
-			d->move( d->velocity * ( float )fixedDt );
+			vec3 accel = gravity * ( float )( e->fallTime * fixedDt );
+			e->fallTime = timer_.getCurrentTime() - e->fallStart;
+			e->velocity += accel;
+			e->onGround = grounded;
+			if ( length( e->velocity ) < epsilon ) e->velocity = vec3( 0 );
+			e->move( e->velocity * ( float )fixedDt );
 		}
 	}
 }

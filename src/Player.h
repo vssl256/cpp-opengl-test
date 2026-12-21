@@ -13,7 +13,7 @@ namespace Engine {
 	public:
 		Player( Mesh* mesh, vec3 pos, Camera* cam );
 		Camera* cam;
-		float speed = 3.0f;
+		float speed = 5.0f;
 		void processMovement( Window* win, double dt );
 		void move( vec3 to ) override;
 	};

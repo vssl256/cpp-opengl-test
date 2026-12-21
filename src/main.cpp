@@ -89,7 +89,7 @@ int main()
 		Object wall3{ &wallMesh3, vec3( 0 ), vec3( 1.0f ), Type::STATIC };
 		Object wall4{ &wallMesh4, vec3( 0 ), vec3( 1.0f ), Type::STATIC };
 
-		Camera camera{ vec3( 0.0f, -1.2f, -0.65f ) };
+		Camera camera{ vec3( 0.0f, -1.2f, 0.0f ) };
 		Player player{ &playerMesh, vec3( 0.0f, 2.0f, 3.0f ), &camera };
 
 		objects.insert( objects.end(), { &wall1, &wall2, &wall3, &wall4 } );
@@ -111,7 +111,6 @@ int main()
 			processInput( &window, objects );
 			accumulator += timer.getDeltaTime();
 			camera.rotate( window.getCursorOffset() );
-			player.processMovement( &window, timer.getDeltaTime() );
 			camera.updateProjection( window.getAspectRatio() );
 			camera.updateOrtho( window.getWidth(), window.getHeight() );
             Window::clear();
@@ -128,11 +127,12 @@ int main()
             Window::pollEvents();
 
 			while ( !timestop && accumulator >= fixedDt ) {
+				player.processMovement( &window, fixedDt );
 				physics.step( fixedDt );
 				accumulator -= fixedDt;
 				steps++;
 			}
-			textball.reloadText( debug::vec3_to_string( player.pos ) + " pos " + debug::vec3_to_string( player.cam->pos ) + " cam" );
+			textball.reloadText( std::to_string( player.onGround ) + ' ' + std::to_string( player.pos.y ) );
 
 			if ( timer.getElapsedTime() > 1.0 ) {
 				window.rename( std::to_string( steps ) + " TPS" );
